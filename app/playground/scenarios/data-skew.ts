@@ -10,6 +10,12 @@ const definition: ScenarioDefinition = {
   id: "data-skew-join",
   category: "performance",
   difficulty: "intermediate",
+  incident: { severity: 3, startsAt: "04:00" },
+  messages: [
+    { id: "marketing-bids", atMinute: 20, severity: "info" },
+    { id: "platform-scale", atMinute: 90, when: { flag: "runSucceeded", is: false }, severity: "info" },
+    { id: "marketing-fallback", atMinute: 200, when: { flag: "runSucceeded", is: false }, severity: "warning" },
+  ],
   executionKind: "conceptual-simulation",
   version: { version: "1.0.0", reviewedAt: "2026-11-27", authors: ["Lakehouse Lab"], reviewStatus: "internal-review" },
   technologies: ["Apache Spark", "Adaptive Query Execution", "Sort merge join", "Delta Lake"],
@@ -174,6 +180,7 @@ export const dataSkewJoin: LocalizedScenario = {
     es: {
       title: "Data skew en un join de clickstream",
       summary: "El job diario de clickstream pasó de 38 minutos a más de 3 horas e incumple su SLA de 60 minutos.",
+      service: "sessions_enrichment · Spark batch",
       business: "Marketing usa gold.sessions_enriched cada mañana para pujar en campañas. El job une 2 100 M de clics con la dimensión de clientes (40 M filas) por customer_id.",
       architecture: ["silver.clickstream (2 100 M filas/día)", "silver.customers (40 M filas)", "Join por customer_id + agregación", "gold.sessions_enriched", "Pujas de marketing"],
       objectiveText: "Volver a un tiempo de ejecución inferior a 60 minutos sin cambiar el resultado del join y sin disparar el coste.",
@@ -290,6 +297,11 @@ export const dataSkewJoin: LocalizedScenario = {
         { id: "h3", text: "Prueba el cambio en una muestra antes de lanzar el job completo." },
         { id: "h4", text: "Más rápido no es suficiente: valida que el resultado no cambia." },
       ],
+      messages: {
+        "marketing-bids": { from: "Marketing", text: "Las pujas se programan a las 08:00 con gold.sessions_enriched. ¿Llegará?" },
+        "platform-scale": { from: "Plataforma", text: "El job lleva mucho tiempo ocupando 20 executors. Si queréis, lo subimos a 60." },
+        "marketing-fallback": { from: "Marketing", text: "Si no hay datos nuevos pujaremos con los de ayer." },
+      },
       retrospective: {
         rootCause: "Una release empezó a escribir customer_id='GUEST' para invitados. GUEST concentra el 31 % de las filas, que el sort merge join envía a una sola partición. La política del clúster desactiva el skew join de AQE, así que esa partición no se divide.",
         symptoms: ["Job de 3 h 10 min frente a 38 min", "Una tarea de 2 h 40 min con 380 GB de spill", "Coste por ejecución multiplicado"],
@@ -304,6 +316,7 @@ export const dataSkewJoin: LocalizedScenario = {
     en: {
       title: "Data skew in a clickstream join",
       summary: "The daily clickstream job went from 38 minutes to over 3 hours and misses its 60-minute SLA.",
+      service: "sessions_enrichment · Spark batch",
       business: "Marketing uses gold.sessions_enriched every morning to bid on campaigns. The job joins 2.1 B clicks with the customer dimension (40 M rows) on customer_id.",
       architecture: ["silver.clickstream (2.1 B rows/day)", "silver.customers (40 M rows)", "Join on customer_id + aggregation", "gold.sessions_enriched", "Marketing bidding"],
       objectiveText: "Return to a runtime under 60 minutes without changing the join result and without blowing up cost.",
@@ -420,6 +433,11 @@ export const dataSkewJoin: LocalizedScenario = {
         { id: "h3", text: "Test the change on a sample before launching the full job." },
         { id: "h4", text: "Faster is not enough: validate that the result does not change." },
       ],
+      messages: {
+        "marketing-bids": { from: "Marketing", text: "Bids are scheduled at 08:00 with gold.sessions_enriched. Will it be ready?" },
+        "platform-scale": { from: "Platform", text: "The job has been holding 20 executors for a long time. We can bump it to 60 if you want." },
+        "marketing-fallback": { from: "Marketing", text: "If there is no new data we will bid with yesterday's." },
+      },
       retrospective: {
         rootCause: "A release started writing customer_id='GUEST' for guests. GUEST holds 31% of rows, which the sort merge join sends to a single partition. The cluster policy disables AQE skew join, so that partition is never split.",
         symptoms: ["3 h 10 min job versus 38 min", "One 2 h 40 min task with 380 GB of spill", "Cost per run multiplied"],

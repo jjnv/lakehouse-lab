@@ -9,26 +9,55 @@ evaluación, su metodología editorial y sus límites.
 > El Playground no ejecuta Spark, Kafka, Delta Lake ni Databricks: es una
 > *simulación conceptual* basada en reglas deterministas. No es un benchmark.
 
-## Qué incluye la fase 1
+## Qué incluye la fase 1 (y 1.1)
 
 - `/playground`: dashboard público (sin registro) con continuar última
-  actividad, cinco incidencias, competencias trabajadas, historial y próximas
-  fases (listadas sin pantallas vacías).
-- `/playground/scenario/[id]`: workspace de simulación con contexto,
-  objetivos, métricas con serie temporal, acciones agrupadas por tipo,
-  diagnóstico, evidencias, línea temporal, pistas (modo guiado), ficha
-  editorial y, al cerrar, informe post mortem descargable en Markdown.
+  actividad, **catálogo agrupado por área** (selector lateral con recuento y
+  resueltas; chips horizontales en móvil), filtro por nivel, búsqueda por
+  tecnología/síntoma/competencia y «ocultar resueltas». Los filtros son enlaces
+  (`?area=streaming&nivel=foundation`) que funcionan sin JavaScript y se
+  resuelven en cliente sin recargar. Competencias, historial y próximas fases
+  quedan plegados al final para no alargar la página.
+- `/playground/scenario/[id]`: workspace con **aviso de guardia** (severidad
+  SEV1–SEV3, servicio afectado, hora de la alerta y reloj simulado HH:MM),
+  métricas con serie temporal, **consola de acciones por pestañas** (Investigar,
+  Mitigar y cambiar, Recuperar, Validar, Comunicar y prevenir, Diagnóstico) con
+  recuento de acciones disponibles y riesgo marcado, y un **panel lateral** con
+  pestañas: evidencias (plegables, la más reciente abierta, con el comando o
+  consulta que las produce en estilo terminal), cronología con los **mensajes
+  del canal** de la incidencia y contexto. En móvil se muestra un panel cada
+  vez con un conmutador fijo. Al cerrar, informe post mortem descargable en
+  Markdown con enlace a la siguiente incidencia.
 - Modos: Guiado, Práctica libre, Evaluación y Producción. Experto y
   Repetición comparada quedan para la fase 5 (hoy se puede reiniciar con otra
   semilla y comparar en el historial).
 
-| ID estable | Categoría | Problema | Rutas válidas de referencia |
+| ID estable | Área · nivel | Problema | Rutas válidas de referencia |
 |---|---|---|---|
-| `uc-permissions-run-as` | Gobierno | Faltan `USE SCHEMA` y `READ VOLUME` tras migrar el run-as a un service principal (dos causas) | Conceder ambos tras inspeccionar; conceder iterativamente |
-| `merge-not-idempotent` | Delta Lake | Reintento completo re-añade archivos a Bronze y el MERGE inserta duplicados | Deduplicar en Silver; `RESTORE` + MERGE corregido + reaplicar v413 |
-| `data-skew-join` | Rendimiento | Clave `GUEST` con el 31 % de filas en un sort merge join y skew join de AQE desactivado por política | Activar skew join de AQE; separar `GUEST` conservando el left join |
-| `orchestration-retry-effects` | Orquestación | Variable de bundle sin override en prod usa el secret scope de dev; un "Run now" duplicó el ledger | Corregir bundle, deduplicar por `run_id` y reparar solo notify (en cualquier orden, siempre deduplicando antes de notificar) |
-| `streaming-state-growth` | Streaming | `dropDuplicates(["event_id"])` sin event time en la clave: el watermark no expulsa estado | `dropDuplicatesWithinWatermark` con checkpoint nuevo y reconciliación de frontera; MERGE idempotente en el sink |
+| `auto-loader-schema-drift` | Ingesta · base | Columna nueva detiene Auto Loader (`addNewColumns`), job sin reintentos y `amount` como texto con coma decimal que acaba en `_rescued_data` | Parsear desde `_rescued_data` y reiniciar; reiniciar y reprocesar silver |
+| `kafka-hot-partition` | Streaming · avanzado | Clave `tenant_id` concentra el 71 % en una partición; una tarea por partición; el lag se acerca a la retención; alerta sobre la media | `minPartitions` + escalar; ampliar retención primero |
+| `streaming-state-growth` | Streaming · avanzado | `dropDuplicates(["event_id"])` sin event time en la clave: el watermark no expulsa estado | `dropDuplicatesWithinWatermark` con checkpoint nuevo y reconciliación de frontera; MERGE idempotente en el sink |
+| `cdc-sequence-ties` | CDC · avanzado | `SEQUENCE BY _ingested_at` (= `current_timestamp()`) empata dentro del microbatch; sincronización CRM a las 12:00 | Pausar la sincronización, `STRUCT(source.ts_ms, source.lsn)` y full refresh solo de silver; corregir antes de la sincronización programada |
+| `merge-not-idempotent` | Delta Lake · intermedio | Reintento completo re-añade archivos a Bronze y el MERGE inserta duplicados | Deduplicar en Silver; `RESTORE` + MERGE corregido + reaplicar v413 |
+| `expectations-silent-drop` | Calidad · base | `ON VIOLATION DROP ROW` descarta el 31 % por `country_code` en minúsculas sin alerta | Normalizar y full refresh de silver; cuarentena antes de reconstruir |
+| `sql-warehouse-queue` | Rendimiento · base | `max_num_clusters = 1` y una consulta ad hoc sin poda: cola de 140 consultas (aquí escalar en número de clusters **sí** es correcto) | Cancelar y escalar; escalar y cancelar |
+| `data-skew-join` | Rendimiento · intermedio | Clave `GUEST` con el 31 % de filas en un sort merge join y skew join de AQE desactivado por política | Activar skew join de AQE; separar `GUEST` conservando el left join |
+| `broadcast-scd2-fanout` | Rendimiento · intermedio | Error de memoria al hacer broadcast que esconde una dimensión SCD2 sin `is_current`: con más memoria el job publica ventas ×6,2 | Restaurar el filtro y quitar el hint (antes o después del rerun) |
+| `finops-idle-all-purpose` | FinOps · base | Job horario sobre un clúster all-purpose sin auto-terminación: 62 h encendido | Auto-terminación + job cluster; hablar antes con el dueño |
+| `uc-permissions-run-as` | Gobierno · base | Faltan `USE SCHEMA` y `READ VOLUME` tras migrar el run-as a un service principal (dos causas) | Conceder ambos tras inspeccionar; conceder iterativamente |
+| `pii-ctas-mask-bypass` | Gobierno · avanzado | Una CTAS ejecutada por una identidad exenta materializa PII en claro; SELECT heredado del esquema | Máscaras, auditoría, escalado y recrear; contener, linaje y escalar |
+| `orchestration-retry-effects` | Orquestación · avanzado | Variable de bundle sin override en prod usa el secret scope de dev; un "Run now" duplicó el ledger | Corregir bundle, deduplicar por `run_id` y reparar solo notify (en cualquier orden, siempre deduplicando antes de notificar) |
+| `job-overlap-concurrency` | Orquestación · intermedio | Runs de 22 min cada 15 con `max_concurrent_runs = 3`: MERGE en conflicto, reintentos que duplican y stock que retrocede | Limitar concurrencia, escrituras idempotentes y reparar; además ampliar el intervalo |
+
+Trampas modeladas en los escenarios nuevos (todas con prueba): borrar
+checkpoint y schema location duplica Bronze; descartar `_rescued_data` pierde
+pedidos; escalar no acelera una única tarea de Kafka y `startingOffsets =
+latest` pierde datos; un full refresh de todo el pipeline relee Kafka y pierde
+histórico; relajar una expectation a aviso publica datos inválidos; subir la
+memoria del driver publica ventas infladas; terminar todos los clústeres para
+los pagos; revocar en la tabla no quita un privilegio heredado; reiniciar el
+warehouse mata consultas legítimas; activar la cola sin ampliar el intervalo
+acumula ejecuciones y `RESTORE` pierde los cambios legítimos del día.
 
 ## Arquitectura
 
@@ -69,6 +98,15 @@ Al aplicar una acción:
 4. Se aplican los efectos cuya condición se cumple sobre una única
    instantánea (sin dependencia del orden de declaración).
 5. Se recalculan métricas derivadas, restricciones, objetivos y expiración.
+
+Los **mensajes del canal** (`messages`) se emiten de forma determinista
+cuando el reloj alcanza `atMinute` y su condición `when` se cumple en ese
+minuto (por ejemplo, «Finanzas pregunta por el ETA» solo si aún no se le ha
+avisado). Añaden presión y contexto realistas, aparecen en la cronología y el
+informe, y **no** cambian métricas, flags ni la evaluación (hay una prueba que
+lo verifica). El reloj HH:MM se calcula como `incident.startsAt` + minutos
+simulados y es solo presentación. Las métricas marcadas `hidden` son internas
+del modelo y no se muestran.
 
 La única fuente de variación es una semilla `uint32` (mulberry32) que modula
 la deriva de dinámicas marcadas con `jitter`. Misma semilla + mismas entradas
@@ -151,6 +189,26 @@ Puntos técnicos verificados contra la documentación al redactar:
 - Unity Catalog exige `USE CATALOG` y `USE SCHEMA` además del privilegio sobre
   el objeto; leer de un volume requiere `READ VOLUME`.
 - Repair run reejecuta solo tareas fallidas y omitidas; "Run now" repite todas.
+- Auto Loader con `addNewColumns` (por defecto) falla con
+  `UnknownFieldException` tras fusionar la columna nueva en el schema location
+  y continúa al reiniciar; los tipos existentes no evolucionan y los valores que
+  no encajan van al rescued data column. Se recomienda ejecutarlo en jobs que
+  reinicien automáticamente.
+- La fuente Kafka asigna por defecto una tarea por partición; `minPartitions`
+  divide particiones grandes. `failOnDataLoss = false` evita el fallo cuando
+  faltan offsets (la pérdida se vuelve silenciosa).
+- AUTO CDC ordena por `SEQUENCE BY`; para desempatar se usa un `STRUCT` de
+  varias columnas. `current_timestamp()` es igual para todo un microbatch.
+- `ON VIOLATION DROP ROW` descarta registros y solo lo anota en las métricas;
+  un full refresh de una streaming table la vacía y reprocesa lo que su fuente
+  conserve (`pipelines.reset.allowed` lo impide).
+- Un hint `BROADCAST` tiene prioridad sobre `spark.sql.autoBroadcastJoinThreshold`.
+- La cola de un SQL warehouse se absorbe con más clusters (máximo de clusters);
+  el tamaño ayuda a consultas grandes o con spill.
+- Con `max_concurrent_runs` alcanzado y sin cola, Lakeflow Jobs salta la
+  ejecución; con cola, espera.
+- Las máscaras de columna se definen por tabla; en Unity Catalog los
+  privilegios se heredan y no hay DENY.
 
 Los modelos numéricos (p. ej. duración del microbatch lineal con el estado)
 son simplificaciones documentadas en cada archivo de escenario.
@@ -158,7 +216,10 @@ son simplificaciones documentadas en cada archivo de escenario.
 ### Añadir un escenario
 
 1. Crea `app/playground/scenarios/<id>.ts` con `ScenarioDefinition` y textos
-   ES/EN con las mismas claves; regístralo en `scenarios/index.ts`.
+   ES/EN con las mismas claves; regístralo en `scenarios/index.ts` respetando
+   el orden de áreas (`SCENARIO_CATEGORIES`). Declara `incident` (severidad y
+   hora `HH:MM`), `service`, los `messages` del canal con su texto en ambos
+   idiomas y, cuando aporte realismo, el `command` de cada evidencia.
 2. Define al menos dos `referencePaths` válidas, una acción peligrosa, hipótesis
    incorrectas plausibles y fuentes oficiales.
 3. `npm run test:unit` valida integridad, i18n, resolubilidad y que las acciones
@@ -173,8 +234,11 @@ son simplificaciones documentadas en cada archivo de escenario.
   checkpoint falla, pérdida rápida < recuperación segura, pagos dobles
   críticos…), prerrequisitos y contrato del payload.
 - `tests/playground/catalog.test.mjs`: integridad referencial, metadatos,
-  currículo real, paridad ES/EN y resolución de todos los textos emitidos.
-- `tests/e2e/playground.spec.ts`: acceso público sin cookie, WCAG 2.2 AA (axe),
+  currículo real, paridad ES/EN, resolución de todos los textos emitidos,
+  mensajes del canal, severidad, hora de alerta y reloj simulado.
+- `tests/e2e/playground.spec.ts`: acceso público sin cookie, WCAG 2.2 AA (axe)
+  en catálogo, workspace tras interactuar e informe, filtros del catálogo por
+  área/nivel/búsqueda y URL, mensajes del canal,
   investigación, recuperación local, resolución completa, informe, guardado
   idempotente, exportación, navegación a lecciones, payload manipulado,
   intento sin terminar, aislamiento entre identidades, 401 anónimo, móvil sin

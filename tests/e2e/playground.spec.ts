@@ -14,11 +14,24 @@ async function openActions(page: Page) {
   if (await actionsTab.isVisible()) await actionsTab.click();
 }
 
+/** Las acciones se agrupan en pestañas por tipo: abre la que contiene la acción. */
 async function act(page: Page, label: string) {
   await openActions(page);
   const button = page.getByRole("button", { name: new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}`, "u") });
+  if (!(await button.isVisible())) {
+    const tabs = page.locator(".pg-kind-tabs button");
+    for (let index = 0; index < await tabs.count(); index += 1) {
+      await tabs.nth(index).click();
+      if (await button.isVisible()) break;
+    }
+  }
   await expect(button).toBeEnabled();
   await button.click();
+}
+
+async function openDiagnosis(page: Page) {
+  await openActions(page);
+  await page.locator(".pg-kind-tabs button[data-group='diagnosis']").click();
 }
 
 async function solveLeastPrivilege(page: Page, origin = "") {
@@ -28,7 +41,7 @@ async function solveLeastPrivilege(page: Page, origin = "") {
   await act(page, "Revisar el cambio de run-as en el bundle");
   await act(page, "SHOW GRANTS en el esquema");
   await act(page, "SHOW GRANTS en el volume");
-  await openActions(page);
+  await openDiagnosis(page);
   for (const hypothesis of ["Falta USE SCHEMA", "Falta READ VOLUME", "La identidad anterior obtenía acceso"]) {
     await page.getByRole("checkbox", { name: new RegExp(hypothesis, "u") }).check();
   }
@@ -56,7 +69,7 @@ test("el Playground es público, accesible y no crea sesión", async ({ browser,
     expect(response?.headers()["cache-control"] ?? "").not.toContain("public");
     await expect(page.getByRole("heading", { level: 1, name: "Playground" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Production Incident Simulator" })).toBeVisible();
-    await expect(page.locator(".pg-scenarios > li")).toHaveCount(5);
+    await expect(page.locator(".pg-scenarios > li")).toHaveCount(14);
     await expect(page.getByText(/sintéticos y educativos/u).first()).toBeVisible();
     await expectWcag22Aa(page);
     expect((await context.cookies()).some((cookie) => cookie.name === "lakehouse_session")).toBe(false);
@@ -67,6 +80,31 @@ test("el Playground es público, accesible y no crea sesión", async ({ browser,
   } finally {
     await context.close();
   }
+});
+
+test("el catálogo agrupa por área y nivel, busca y conserva el filtro en la URL", async ({ page }) => {
+  await page.goto("/playground");
+  const cards = page.locator(".pg-scenarios > li");
+  await expect(cards).toHaveCount(14);
+  const areas = page.getByRole("navigation", { name: "Áreas" });
+  await areas.getByRole("link", { name: /^Streaming/u }).click();
+  await expect(cards).toHaveCount(2);
+  await expect(page).toHaveURL(/area=streaming/u);
+  await expect(areas.getByRole("link", { name: /^Streaming/u })).toHaveAttribute("aria-current", "true");
+  await page.getByRole("group", { name: "Nivel" }).getByRole("link", { name: "Base" }).click();
+  await expect(cards).toHaveCount(0);
+  await expect(page.getByText("Ninguna incidencia coincide con los filtros.")).toBeVisible();
+  await page.getByRole("link", { name: "Quitar filtros" }).click();
+  await expect(cards).toHaveCount(14);
+  await page.locator(".pg-search input").fill("unity catalog");
+  await expect(cards).toHaveCount(3);
+  await expectWcag22Aa(page);
+  // El filtro llega desde la URL y funciona sin JavaScript en el render del servidor.
+  await page.goto("/playground?area=finops&nivel=foundation");
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText("presupuesto");
+  await cards.first().getByRole("link").click();
+  await expect(page).toHaveURL(/\/playground\/scenario\/finops-idle-all-purpose$/u);
 });
 
 test("la navegación principal enlaza el Playground", async ({ page }) => {
@@ -92,6 +130,19 @@ test("investigar revela evidencias y las acciones cambian métricas y tiempo", a
   await page.reload();
   await expect(page.getByText("Se ha recuperado tu progreso local de este escenario.")).toBeVisible();
   await expect(page.locator(".pg-statusbar")).toContainText("3 / 240");
+  // Reloj simulado y mensajes del canal: llegan por tiempo y dependen de lo hecho.
+  await expect(page.locator(".pg-clock")).toContainText("05:18");
+  await act(page, "Revisar el cambio de run-as en el bundle");
+  await act(page, "SHOW GRANTS en el esquema");
+  await act(page, "SHOW GRANTS en el volume");
+  await act(page, "Consultar system.access.audit");
+  await expect(page.locator(".pg-incoming")).toContainText("Ventas (Javier)");
+  await page.locator(".pg-incoming").getByRole("button", { name: "Ver canal" }).click();
+  await expect(page.locator("#pg-panel-timeline")).toContainText("La previsualización del informe");
+  await expectWcag22Aa(page);
+  await page.locator(".pg-panel-switch").getByRole("button", { name: /^Evidencias/u }).click();
+  await expect(page.locator("#pg-panel-evidence .pg-terminal pre").first()).toBeVisible();
+  await expectWcag22Aa(page);
 });
 
 test("resolución completa con informe post mortem, guardado idempotente y enlace al currículo", async ({ page, baseURL }) => {

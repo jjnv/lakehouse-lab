@@ -24,7 +24,7 @@ function Sparkline({ values }: { values: number[] }) {
 
 /** Métricas reales del motor: valor actual, objetivo, tendencia y serie temporal. */
 export default function MetricPanel({ definition, state, labels, locale, targetLabel }: { definition: ScenarioDefinition; state: SimulationState; labels: Record<string, string>; locale: PlaygroundLocale; targetLabel: string }) {
-  const visible = definition.metrics.filter((metric) => metric.id !== "clock");
+  const visible = definition.metrics.filter((metric) => metric.id !== "clock" && !metric.hidden);
   return <ul className="pg-metrics">
     {visible.map((metric) => {
       const value = state.metrics[metric.id] ?? 0;

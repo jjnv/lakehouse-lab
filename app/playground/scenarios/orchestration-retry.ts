@@ -11,6 +11,12 @@ const definition: ScenarioDefinition = {
   id: "orchestration-retry-effects",
   category: "orchestration",
   difficulty: "advanced",
+  incident: { severity: 1, startsAt: "06:00" },
+  messages: [
+    { id: "treasury-asks", atMinute: 10, severity: "warning" },
+    { id: "partner-cutoff", atMinute: 45, when: { flag: "notified", is: false }, severity: "critical" },
+    { id: "treasury-no-double", atMinute: 70, when: { flag: "notified", is: false }, severity: "warning" },
+  ],
   executionKind: "conceptual-simulation",
   version: { version: "1.0.0", reviewedAt: "2026-11-27", authors: ["Lakehouse Lab"], reviewStatus: "internal-review" },
   technologies: ["Lakeflow Jobs", "Repair run", "Declarative Automation Bundles", "Secret scopes", "Delta Lake"],
@@ -161,6 +167,7 @@ export const orchestrationRetryEffects: LocalizedScenario = {
     es: {
       title: "Reintentos con efectos duplicados tras un despliegue",
       summary: "La notificación de pagos a partners falla desde el despliegue de ayer y un relanzamiento manual duplicó el ledger.",
+      service: "payments_daily · Lakeflow Jobs",
       business: "El job diario de pagos ingiere transacciones, publica el ledger y envía a los partners el archivo de liquidación. Los partners deben recibirlo antes de 90 minutos y exactamente una vez.",
       architecture: ["ingest_payments", "transform", "publish_ledger (INSERT INTO ledger)", "notify_partners (API externa)", "refresh_dashboard"],
       objectiveText: "Notificar a los partners una sola vez con un ledger correcto, corregir la configuración y evitar que un reintento vuelva a duplicar efectos.",
@@ -267,6 +274,11 @@ export const orchestrationRetryEffects: LocalizedScenario = {
         { id: "h3", text: "El orden importa: ¿qué datos usará la notificación cuando la repares?" },
         { id: "h4", text: "Valida el ledger y evita que el próximo reintento repita el problema." },
       ],
+      messages: {
+        "treasury-asks": { from: "Tesorería", text: "Varios partners preguntan por el archivo de liquidación de hoy." },
+        "partner-cutoff": { from: "Partner Pagos Iberia", text: "Si no recibimos el archivo antes de las 07:30, liquidaremos mañana." },
+        "treasury-no-double": { from: "Tesorería", text: "Por favor, nada de envíos dobles: un pago duplicado nos cuesta días recuperarlo." },
+      },
       retrospective: {
         rootCause: "El despliegue convirtió el secret scope en variable del bundle con valor por defecto «payments-dev» y el target prod no lo sobrescribía. notify_partners obtuvo un token inválido (401). El relanzamiento manual completo repitió publish_ledger, que no es idempotente, y duplicó el lote.",
         symptoms: ["notify_partners con 401", "Ledger con el lote duplicado", "Dashboard con importes anómalos"],
@@ -281,6 +293,7 @@ export const orchestrationRetryEffects: LocalizedScenario = {
     en: {
       title: "Retries with duplicated effects after a deployment",
       summary: "The partner payout notification fails since yesterday's deployment and a manual full relaunch duplicated the ledger.",
+      service: "payments_daily · Lakeflow Jobs",
       business: "The daily payments job ingests transactions, publishes the ledger, and sends the settlement file to partners. Partners must receive it within 90 minutes and exactly once.",
       architecture: ["ingest_payments", "transform", "publish_ledger (INSERT INTO ledger)", "notify_partners (external API)", "refresh_dashboard"],
       objectiveText: "Notify partners once with a correct ledger, fix the configuration, and prevent a retry from duplicating effects again.",
@@ -387,6 +400,11 @@ export const orchestrationRetryEffects: LocalizedScenario = {
         { id: "h3", text: "Order matters: which data will the notification use when you repair it?" },
         { id: "h4", text: "Validate the ledger and keep the next retry from repeating the problem." },
       ],
+      messages: {
+        "treasury-asks": { from: "Treasury", text: "Several partners are asking for today's settlement file." },
+        "partner-cutoff": { from: "Partner Pagos Iberia", text: "If we do not get the file before 07:30, we will settle tomorrow." },
+        "treasury-no-double": { from: "Treasury", text: "Please, no double sends: a duplicated payment takes us days to recover." },
+      },
       retrospective: {
         rootCause: "The deployment turned the secret scope into a bundle variable defaulting to \"payments-dev\" and the prod target did not override it. notify_partners got an invalid token (401). The manual full relaunch repeated publish_ledger, which is not idempotent, and duplicated the batch.",
         symptoms: ["notify_partners with 401", "Ledger with the batch duplicated", "Dashboard with anomalous amounts"],

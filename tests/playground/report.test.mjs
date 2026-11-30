@@ -26,7 +26,10 @@ test("the postmortem is built from the real simulation events in both languages"
       assert.ok(markdown.includes(copy.retrospective.rootCause));
       assert.ok(markdown.includes(`${evaluation.score}/100`));
       for (const decision of evaluation.decisions) assert.ok(markdown.includes(copy.actions[decision.actionId].label), decision.actionId);
-      assert.doesNotMatch(markdown, /\b(event|action|system|constraint)\.[a-zA-Z-]+/u, "no deben quedar claves sin traducir");
+      // Ninguna clave emitida por el motor debe quedar sin traducir. Se comprueban las
+      // claves reales (el texto puede citar tablas como system.billing.usage).
+      for (const event of state.events) assert.ok(!markdown.includes(event.textKey), `clave sin traducir: ${event.textKey}`);
+      assert.doesNotMatch(markdown, /\b(event|action|constraint|message)\.[a-zA-Z-]+/u, "no deben quedar claves sin traducir");
       assert.ok(markdown.includes("](/curso/x/m01-l1)"));
     }
   }

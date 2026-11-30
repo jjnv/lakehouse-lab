@@ -43,6 +43,10 @@ Detalle en [docs/playground.md](docs/playground.md).
 - [x] Fase 1: contratos, motor determinista, evaluación, dashboard, workspace
       y cinco incidencias completas (streaming, MERGE, skew, permisos,
       orquestación) con retrospectiva, currículo, ES/EN y pruebas.
+- [x] Fase 1.1: catálogo de 14 incidencias en nueve áreas (ingesta, streaming,
+      CDC, Delta, calidad, rendimiento, FinOps, gobierno, orquestación) con
+      filtros por área y nivel; aviso de guardia con severidad y reloj
+      simulado, mensajes del canal y consola de acciones por pestañas.
 - [ ] Fase 2: Streaming & CDC Lab, Delta Lake Lab y Spark Performance Lab.
 - [ ] Fase 3: Pipeline Builder, Architecture Design Studio, Governance Lab y
       FinOps Simulator.

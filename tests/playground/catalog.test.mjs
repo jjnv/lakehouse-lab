@@ -9,6 +9,7 @@ const { modules, cleanup } = await loadModules([
   "app/playground/domain/skills.ts",
   "app/playground/i18n/ui.ts",
   "app/playground/i18n/resolve.ts",
+  "app/playground/domain/clock.ts",
 ]);
 after(cleanup);
 
@@ -16,7 +17,8 @@ const { PLAYGROUND_SCENARIOS } = modules["app/playground/scenarios/index.ts"];
 const { conditionReferences } = modules["app/playground/domain/conditions.ts"];
 const { SKILL_IDS, SKILL_LABELS } = modules["app/playground/domain/skills.ts"];
 const { PLAYGROUND_UI, PLAYGROUND_ROADMAP } = modules["app/playground/i18n/ui.ts"];
-const { eventText, noteText } = modules["app/playground/i18n/resolve.ts"];
+const { eventText, noteText, messageCopy } = modules["app/playground/i18n/resolve.ts"];
+const { isClock, clockAt } = modules["app/playground/domain/clock.ts"];
 const courseSource = readFileSync("app/course-data.ts", "utf8");
 
 function allConditions(definition, hints) {
@@ -30,6 +32,7 @@ function allConditions(definition, hints) {
   definition.objectives.forEach((objective) => conditions.push(objective.condition));
   definition.constraints.forEach((constraint) => conditions.push(constraint.violatedWhen));
   hints.forEach((hint) => conditions.push(hint.when));
+  (definition.messages ?? []).forEach((message) => conditions.push(message.when));
   const refs = { flags: new Set(), metrics: new Set(), evidence: new Set(), actions: new Set() };
   conditions.forEach((condition) => conditionReferences(condition, refs));
   return refs;
@@ -76,6 +79,14 @@ for (const scenario of PLAYGROUND_SCENARIOS) {
     assert.ok(actionIds.has(definition.waitActionId));
     definition.referencePaths.flatMap((path) => path.actions).filter((token) => !token.startsWith("@")).forEach((id) => assert.ok(actionIds.has(id), id));
     assert.ok(definition.actions.some((action) => action.assessment.some((rule) => rule.verdict === "dangerous")), "debe existir al menos una acción peligrosa");
+    assert.ok([1, 2, 3].includes(definition.incident.severity), "severidad SEV1–SEV3");
+    assert.ok(isClock(definition.incident.startsAt), `hora de alerta HH:MM: ${definition.incident.startsAt}`);
+    const messageIds = (definition.messages ?? []).map((message) => message.id);
+    assert.equal(new Set(messageIds).size, messageIds.length, "mensajes duplicados");
+    for (const message of definition.messages ?? []) {
+      assert.ok(Number.isInteger(message.atMinute) && message.atMinute > 0 && message.atMinute < definition.timeLimitMinutes, `${message.id}: minuto fuera de rango`);
+    }
+    definition.metrics.filter((metric) => metric.hidden).forEach((metric) => assert.notEqual(metric.id, definition.rubric.sla.metric, "el SLA no puede depender de una métrica oculta"));
   });
 
   test(`${definition.id}: editorial metadata and curriculum references are real`, () => {
@@ -109,6 +120,9 @@ for (const scenario of PLAYGROUND_SCENARIOS) {
     assert.deepEqual(Object.keys(es.metrics).sort(), definition.metrics.map((m) => m.id).sort());
     assert.deepEqual(Object.keys(es.objectives).sort(), definition.objectives.map((o) => o.id).sort());
     assert.deepEqual(Object.keys(es.constraints).sort(), definition.constraints.map((c) => c.id).sort());
+    assert.deepEqual(Object.keys(es.messages).sort(), (definition.messages ?? []).map((m) => m.id).sort());
+    assert.deepEqual(Object.keys(en.messages).sort(), Object.keys(es.messages).sort());
+    for (const id of Object.keys(es.evidence)) assert.equal(Boolean(en.evidence[id].command), Boolean(es.evidence[id].command), `comando solo en un idioma: ${id}`);
     for (const locale of ["es", "en"]) {
       const copy = scenario.copy[locale];
       for (const action of definition.actions) {
@@ -116,6 +130,12 @@ for (const scenario of PLAYGROUND_SCENARIOS) {
         for (const rule of action.assessment) assert.ok(noteText(scenario, locale, rule.note), `${locale}: nota ${rule.note}`);
       }
       definition.constraints.forEach((constraint) => assert.ok(eventText(scenario, locale, `constraint.${constraint.id}`)));
+      for (const message of definition.messages ?? []) {
+        const text = messageCopy(scenario, locale, `message.${message.id}`);
+        assert.ok(text && text.from.trim() && text.text.trim(), `${locale}: mensaje ${message.id}`);
+        assert.ok(eventText(scenario, locale, `message.${message.id}`));
+      }
+      assert.ok(copy.service.trim().length > 0, `${locale}: servicio afectado`);
       for (const text of [copy.title, copy.summary, copy.business, copy.retrospective.rootCause, ...copy.architecture, ...copy.limitations]) assert.ok(text.trim().length > 0);
       assert.ok(copy.retrospective.alternatives.length >= 2 && copy.retrospective.prevention.length >= 2);
     }
@@ -131,4 +151,12 @@ test("shared UI text and skills have identical keys in both languages", () => {
   assert.deepEqual(Object.keys(SKILL_LABELS.en).sort(), [...SKILL_IDS].sort());
   assert.deepEqual(Object.keys(SKILL_LABELS.es).sort(), [...SKILL_IDS].sort());
   assert.deepEqual(PLAYGROUND_ROADMAP.en.map((item) => item.id), PLAYGROUND_ROADMAP.es.map((item) => item.id));
+});
+
+test("the simulated clock formats and wraps around midnight", () => {
+  assert.equal(clockAt("05:15", 0), "05:15");
+  assert.equal(clockAt("05:15", 47), "06:02");
+  assert.equal(clockAt("23:50", 20), "00:10");
+  assert.equal(isClock("24:00"), false);
+  assert.equal(isClock("7:05"), false);
 });

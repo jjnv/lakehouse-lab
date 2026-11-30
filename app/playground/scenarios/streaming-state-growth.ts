@@ -16,6 +16,12 @@ const definition: ScenarioDefinition = {
   id: "streaming-state-growth",
   category: "streaming",
   difficulty: "advanced",
+  incident: { severity: 2, startsAt: "10:30" },
+  messages: [
+    { id: "fraud-blind", atMinute: 12, when: { flag: "consumersInformed", is: false }, severity: "warning" },
+    { id: "platform-memory", atMinute: 60, severity: "info" },
+    { id: "ecommerce-eta", atMinute: 150, when: { flag: "fixApplied", is: false }, severity: "warning" },
+  ],
   executionKind: "conceptual-simulation",
   version: { version: "1.0.0", reviewedAt: "2026-11-27", authors: ["Lakehouse Lab"], reviewStatus: "internal-review" },
   technologies: ["Apache Kafka", "Structured Streaming", "Delta Lake", "Medallion"],
@@ -255,6 +261,7 @@ export const streamingStateGrowth: LocalizedScenario = {
     es: {
       title: "Retraso creciente por estado no acotado",
       summary: "Un pipeline Kafka → Silver acumula 48 minutos de retraso y su estado no deja de crecer.",
+      service: "customer_events_stream · Structured Streaming",
       business: "Una tienda online procesa pedidos y eventos de clientes con Kafka, Structured Streaming y Delta Lake en arquitectura medallion. Finanzas y el equipo antifraude consumen silver.customer_events y necesitan datos con menos de 5 minutos de retraso.",
       architecture: ["Kafka topic customer-events (24 particiones)", "Structured Streaming: parseo + deduplicación", "Delta silver.customer_events (append)", "Dashboards de pedidos y modelo antifraude"],
       objectiveText: "Recuperar el SLA de frescura preservando la integridad (sin pérdidas ni duplicados) y demostrar que el estado y el coste quedan controlados.",
@@ -398,6 +405,11 @@ export const streamingStateGrowth: LocalizedScenario = {
         { id: "h4", text: "Planifica la migración antes de parar y desplegar; decide cómo tratar la ventana frontera." },
         { id: "h5", text: "No cierres sin validar: conteos, claves y evolución del estado." },
       ],
+      messages: {
+        "fraud-blind": { from: "Antifraude", text: "El scoring está trabajando con eventos de hace más de una hora: aprobamos pedidos casi a ciegas." },
+        "platform-memory": { from: "Plataforma", text: "El clúster de streaming va muy alto de memoria. ¿Lo escalamos?" },
+        "ecommerce-eta": { from: "Dirección e-commerce", text: "¿Hay hora estimada de recuperación? Necesito decidir si pausamos la campaña." },
+      },
       retrospective: {
         rootCause: "PR #482 cambió dropDuplicates([event_id, event_time]) por dropDuplicates([event_id]). Sin columna de event time en la clave, el watermark no puede expulsar estado: cada event_id se conserva para siempre. El estado creció ~2,7 GB/día, cada microbatch tardó más y la consulta dejó de seguir el ritmo de entrada.",
         symptoms: ["Retraso de 48 min frente a un SLA de 5 min", "Microbatch de 95 s y memoria al 91 % con CPU baja", "Coste en aumento por microbatches más largos"],
@@ -412,6 +424,7 @@ export const streamingStateGrowth: LocalizedScenario = {
     en: {
       title: "Growing lag from unbounded state",
       summary: "A Kafka → Silver pipeline is 48 minutes behind and its state keeps growing.",
+      service: "customer_events_stream · Structured Streaming",
       business: "An online store processes orders and customer events with Kafka, Structured Streaming, and Delta Lake in a medallion architecture. Finance and the fraud team consume silver.customer_events and need data less than 5 minutes old.",
       architecture: ["Kafka topic customer-events (24 partitions)", "Structured Streaming: parsing + deduplication", "Delta silver.customer_events (append)", "Order dashboards and fraud model"],
       objectiveText: "Restore the freshness SLA while preserving integrity (no loss, no duplicates) and prove that state and cost stay under control.",
@@ -555,6 +568,11 @@ export const streamingStateGrowth: LocalizedScenario = {
         { id: "h4", text: "Plan the migration before stopping and deploying; decide how to handle the boundary window." },
         { id: "h5", text: "Do not close without validating: counts, keys, and state evolution." },
       ],
+      messages: {
+        "fraud-blind": { from: "Fraud team", text: "Scoring is working with events older than an hour: we are approving orders almost blind." },
+        "platform-memory": { from: "Platform", text: "The streaming cluster is very high on memory. Shall we scale it?" },
+        "ecommerce-eta": { from: "E-commerce lead", text: "Is there an estimated recovery time? I need to decide whether to pause the campaign." },
+      },
       retrospective: {
         rootCause: "PR #482 replaced dropDuplicates([event_id, event_time]) with dropDuplicates([event_id]). Without an event-time column in the key, the watermark cannot evict state: every event_id is kept forever. State grew ~2.7 GB/day, every micro-batch took longer, and the query fell behind the input rate.",
         symptoms: ["48 min lag versus a 5 min SLA", "95 s micro-batch and 91% memory with low CPU", "Rising cost from longer micro-batches"],

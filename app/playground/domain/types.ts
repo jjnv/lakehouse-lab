@@ -40,6 +40,8 @@ export type ScenarioMetric = {
   target?: number;
   min?: number;
   max?: number;
+  /** Métrica interna del modelo: no se muestra en el panel. */
+  hidden?: boolean;
 };
 
 export type MetricEffect =
@@ -185,7 +187,32 @@ export type ScenarioVersion = {
 };
 
 export type ScenarioDifficulty = "foundation" | "intermediate" | "advanced";
-export type ScenarioCategory = "streaming" | "delta" | "performance" | "governance" | "orchestration";
+export const SCENARIO_DIFFICULTIES: readonly ScenarioDifficulty[] = ["foundation", "intermediate", "advanced"];
+
+/** Áreas del catálogo, en el orden en que se muestran (del dato que entra al dato que se sirve). */
+export type ScenarioCategory = "ingestion" | "streaming" | "cdc" | "delta" | "quality" | "performance" | "finops" | "governance" | "orchestration";
+export const SCENARIO_CATEGORIES: readonly ScenarioCategory[] = ["ingestion", "streaming", "cdc", "delta", "quality", "performance", "finops", "governance", "orchestration"];
+
+/** Severidad del aviso de guardia (1 = máxima). Solo es contexto: no altera el motor. */
+export type IncidentSeverity = 1 | 2 | 3;
+
+export type ScenarioIncident = {
+  severity: IncidentSeverity;
+  /** Hora local simulada (HH:MM) en que salta la alerta; el reloj avanza con los minutos simulados. */
+  startsAt: string;
+};
+
+/**
+ * Mensaje del canal de la incidencia (negocio, otros equipos). Se emite de forma
+ * determinista cuando el reloj alcanza `atMinute` y `when` se cumple en ese
+ * minuto. Añade presión y contexto; no cambia métricas ni la evaluación.
+ */
+export type ScenarioMessage = {
+  id: string;
+  atMinute: number;
+  when?: Condition;
+  severity?: "info" | "warning" | "critical";
+};
 
 /** Tipo de ejecución, mostrado visualmente para no confundir con ejecución real. */
 export type ExecutionKind = "conceptual-simulation" | "local-execution" | "external-documented" | "reproduced-lab" | "verified-lab";
@@ -194,6 +221,8 @@ export type ScenarioDefinition = {
   id: string;
   category: ScenarioCategory;
   difficulty: ScenarioDifficulty;
+  incident: ScenarioIncident;
+  messages?: ScenarioMessage[];
   executionKind: ExecutionKind;
   version: ScenarioVersion;
   technologies: string[];
@@ -236,7 +265,7 @@ export type ScenarioDefinition = {
 export type SimulationEvent = {
   seq: number;
   atMinute: number;
-  type: "action" | "effect" | "system" | "diagnosis" | "rejected";
+  type: "action" | "effect" | "system" | "diagnosis" | "rejected" | "message";
   actionId?: string;
   textKey: string;
   severity: "info" | "warning" | "critical" | "success";
@@ -352,6 +381,8 @@ export type LearningRecommendation = {
 export type ScenarioCopy = {
   title: string;
   summary: string;
+  /** Servicio o activo afectado tal como aparece en el aviso de guardia. */
+  service: string;
   business: string;
   architecture: string[];
   objectiveText: string;
@@ -364,13 +395,16 @@ export type ScenarioCopy = {
   unknowns: string;
   metrics: Record<string, string>;
   actions: Record<string, { label: string; description: string }>;
-  evidence: Record<string, { title: string; body: string }>;
+  /** `command` es la consulta o comando que produce la evidencia (opcional). */
+  evidence: Record<string, { title: string; body: string; command?: string }>;
   events: Record<string, string>;
   diagnosis: Record<string, string>;
   objectives: Record<string, string>;
   constraints: Record<string, string>;
   notes: Record<string, string>;
   hints: ScenarioHintCopy[];
+  /** Mensajes del canal de la incidencia: quién escribe y qué dice. */
+  messages: Record<string, { from: string; text: string }>;
   retrospective: {
     rootCause: string;
     symptoms: string[];

@@ -11,6 +11,12 @@ const definition: ScenarioDefinition = {
   id: "uc-permissions-run-as",
   category: "governance",
   difficulty: "foundation",
+  incident: { severity: 3, startsAt: "05:15" },
+  messages: [
+    { id: "sales-waiting", atMinute: 15, when: { not: { done: "communicate-consumers" } }, severity: "warning" },
+    { id: "security-reminder", atMinute: 40, severity: "info" },
+    { id: "sales-deadline", atMinute: 100, when: { flag: "repairedOk", is: false }, severity: "warning" },
+  ],
   executionKind: "conceptual-simulation",
   version: { version: "1.0.0", reviewedAt: "2026-11-27", authors: ["Lakehouse Lab"], reviewStatus: "internal-review" },
   technologies: ["Unity Catalog", "Service principals", "Volumes", "Lakeflow Jobs", "Declarative Automation Bundles"],
@@ -160,6 +166,7 @@ export const ucPermissionsRunAs: LocalizedScenario = {
     es: {
       title: "Permisos insuficientes tras migrar a service principal",
       summary: "El job nocturno de ventas falla con permisos denegados desde que se ejecuta como service principal.",
+      service: "sales_nightly · Lakeflow Jobs",
       business: "El equipo de ventas consume prod.sales.silver_orders a las 07:00. Ayer se migró el run-as del job desde una cuenta personal al service principal sp-sales-etl.",
       architecture: ["Volume prod.sales.landing (archivos del ERP)", "Job nocturno run-as sp-sales-etl", "prod.sales.silver_orders", "Dashboards de ventas"],
       objectiveText: "Restablecer el job con mínimo privilegio, sin identidades personales ni permisos excesivos, y demostrarlo.",
@@ -276,6 +283,11 @@ export const ucPermissionsRunAs: LocalizedScenario = {
         { id: "h3", text: "Comprueba todos los objetos que el job toca, no solo el primero que falla." },
         { id: "h4", text: "Demuestra también lo que el service principal no puede hacer." },
       ],
+      messages: {
+        "sales-waiting": { from: "Ventas (Javier)", text: "La previsualización del informe de pedidos de las 07:00 sale vacía. ¿Llegaremos a tiempo?" },
+        "security-reminder": { from: "Seguridad", text: "Recordatorio: en producción nada de ALL PRIVILEGES ni cuentas personales, ni siquiera de forma temporal." },
+        "sales-deadline": { from: "Ventas (Javier)", text: "Quedan 20 minutos para la reunión comercial y seguimos sin datos." },
+      },
       retrospective: {
         rootCause: "El bundle cambió el run-as de ana.perez a sp-sales-etl. Ana obtenía USE SCHEMA en prod.sales y READ VOLUME en prod.sales.landing a través del grupo data-eng; el service principal solo tenía USE CATALOG y privilegios sobre la tabla. Faltaban dos privilegios en dos objetos distintos.",
         symptoms: ["Tarea load_silver fallida con INSUFFICIENT_PERMISSIONS", "Tareas posteriores omitidas", "Datos de ventas sin publicar"],
@@ -290,6 +302,7 @@ export const ucPermissionsRunAs: LocalizedScenario = {
     en: {
       title: "Insufficient privileges after moving to a service principal",
       summary: "The nightly sales job fails with permission denied since it runs as a service principal.",
+      service: "sales_nightly · Lakeflow Jobs",
       business: "The sales team consumes prod.sales.silver_orders at 07:00. Yesterday the job's run-as moved from a personal account to the service principal sp-sales-etl.",
       architecture: ["Volume prod.sales.landing (ERP files)", "Nightly job run-as sp-sales-etl", "prod.sales.silver_orders", "Sales dashboards"],
       objectiveText: "Restore the job with least privilege, without personal identities or excessive privileges, and prove it.",
@@ -406,6 +419,11 @@ export const ucPermissionsRunAs: LocalizedScenario = {
         { id: "h3", text: "Check every object the job touches, not only the first one that fails." },
         { id: "h4", text: "Also prove what the service principal cannot do." },
       ],
+      messages: {
+        "sales-waiting": { from: "Sales (Javier)", text: "The preview of the 07:00 orders report is empty. Will we make it?" },
+        "security-reminder": { from: "Security", text: "Reminder: no ALL PRIVILEGES and no personal accounts in production, not even temporarily." },
+        "sales-deadline": { from: "Sales (Javier)", text: "The sales meeting starts in 20 minutes and we still have no data." },
+      },
       retrospective: {
         rootCause: "The bundle changed run-as from ana.perez to sp-sales-etl. Ana got USE SCHEMA on prod.sales and READ VOLUME on prod.sales.landing through the data-eng group; the service principal only had USE CATALOG and table privileges. Two privileges on two different objects were missing.",
         symptoms: ["load_silver failed with INSUFFICIENT_PERMISSIONS", "Downstream tasks skipped", "Sales data not published"],

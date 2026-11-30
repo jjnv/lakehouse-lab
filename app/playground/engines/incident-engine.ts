@@ -105,6 +105,15 @@ function advanceTime(definition: ScenarioDefinition, state: SimulationState, min
     });
     state.elapsedMinutes += 1;
     applyDerived(definition, state);
+    emitMessages(definition, state);
+  }
+}
+
+/** Mensajes del canal: deterministas, dependen solo del minuto y del estado. */
+function emitMessages(definition: ScenarioDefinition, state: SimulationState) {
+  for (const message of definition.messages ?? []) {
+    if (message.atMinute !== state.elapsedMinutes || !evaluateCondition(message.when, state)) continue;
+    pushEvent(state, { type: "message", textKey: `message.${message.id}`, severity: message.severity ?? "info" });
   }
 }
 

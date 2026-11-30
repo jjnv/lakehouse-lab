@@ -2,6 +2,7 @@
  * Informe post mortem educativo generado a partir de los eventos reales de la
  * simulación y de la evaluación. Puro: se usa en la UI y en las pruebas.
  */
+import { clockAt } from "../domain/clock";
 import type { EvaluationResult, LocalizedScenario, PlaygroundLocale, SimulationState } from "../domain/types";
 import { eventText, noteText } from "../i18n/resolve";
 import { PLAYGROUND_UI } from "../i18n/ui";
@@ -23,14 +24,15 @@ export function buildPostmortemMarkdown(scenario: LocalizedScenario, locale: Pla
   lines.push(`- ${label.status}: ${ui.statuses[state.status]}`);
   lines.push(`- ${label.score}: ${evaluation.score}/100`);
   lines.push(`- ${label.mode}: ${ui.modes[state.mode].label}`);
-  lines.push(`- ${label.elapsed}: ${state.elapsedMinutes} ${label.minutes} · ${label.cost}: ${evaluation.cost} ${label.units}`);
+  lines.push(`- ${label.service}: ${copy.service} · SEV${definition.incident.severity}`);
+  lines.push(`- ${label.elapsed}: ${definition.incident.startsAt}–${clockAt(definition.incident.startsAt, state.elapsedMinutes)} (${state.elapsedMinutes} ${label.minutes}) · ${label.cost}: ${evaluation.cost} ${label.units}`);
   lines.push(`- ${label.version}: ${definition.version.version} · ${label.seed}: ${state.seed}`, "");
 
   lines.push(`## ${label.chronology}`, "");
   for (const event of state.events) {
     if (event.type === "effect" && !event.actionId) continue;
     const text = eventText(scenario, locale, event.textKey) ?? event.textKey;
-    lines.push(`- [${event.atMinute} ${label.minutes}] ${event.type === "action" ? `**${text}**` : text}`);
+    lines.push(`- [${clockAt(definition.incident.startsAt, event.atMinute)} · +${event.atMinute} ${label.minutes}] ${event.type === "action" ? `**${text}**` : event.type === "message" ? `_${text}_` : text}`);
   }
   lines.push("");
 

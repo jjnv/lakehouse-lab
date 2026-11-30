@@ -11,6 +11,12 @@ const definition: ScenarioDefinition = {
   id: "merge-not-idempotent",
   category: "delta",
   difficulty: "intermediate",
+  incident: { severity: 2, startsAt: "08:30" },
+  messages: [
+    { id: "finance-numbers", atMinute: 10, when: { flag: "financeInformed", is: false }, severity: "warning" },
+    { id: "erp-confirms", atMinute: 60, severity: "info" },
+    { id: "finance-close", atMinute: 150, when: { flag: "goldRebuilt", is: false }, severity: "warning" },
+  ],
   executionKind: "conceptual-simulation",
   version: { version: "1.0.0", reviewedAt: "2026-11-27", authors: ["Lakehouse Lab"], reviewStatus: "internal-review" },
   technologies: ["Delta Lake", "MERGE INTO", "Lakeflow Jobs", "COPY INTO"],
@@ -161,6 +167,7 @@ export const mergeNotIdempotent: LocalizedScenario = {
     es: {
       title: "MERGE no idempotente tras un reintento",
       summary: "Tras un reintento del job diario, Silver tiene pedidos duplicados y el ingreso diario en Gold sube un 7,8 %.",
+      service: "orders_daily · silver.orders (MERGE)",
       business: "El equipo de finanzas cierra el día con gold.daily_revenue. El job diario carga pedidos del ERP en Bronze y los integra en silver.orders con MERGE. Ayer el job falló por timeout y se relanzó completo.",
       architecture: ["Landing (archivos del ERP)", "bronze.orders_raw (append)", "MERGE → silver.orders", "gold.daily_revenue", "Informe de cierre de finanzas"],
       objectiveText: "Eliminar los duplicados sin perder datos legítimos, corregir Gold antes del cierre y evitar que un reintento vuelva a duplicar.",
@@ -269,6 +276,11 @@ export const mergeNotIdempotent: LocalizedScenario = {
         { id: "h3", text: "Corregir los datos no basta: el próximo reintento volvería a duplicar." },
         { id: "h4", text: "Recalcula Gold solo cuando Silver esté limpio y valida con el sistema origen." },
       ],
+      messages: {
+        "finance-numbers": { from: "Finanzas (cierre)", text: "Los ingresos de ayer salen por encima de lo esperado y veo pedidos repetidos en el detalle. ¿Lo revisáis antes del cierre?" },
+        "erp-confirms": { from: "Equipo ERP", text: "Confirmado: ayer el ERP envió cada lote una sola vez." },
+        "finance-close": { from: "Finanzas (cierre)", text: "El cierre diario es en 30 minutos." },
+      },
       retrospective: {
         rootCause: "La tarea append_bronze escribe con mode(\"append\") sin registrar qué archivos cargó. Al relanzar el job completo, los mismos 8 archivos se añadieron otra vez. El MERGE no deduplica su origen, así que insertó las dos copias de cada pedido nuevo.",
         symptoms: ["Ingreso de Gold un 7,8 % superior al ERP", "1 840 order_id duplicados en Silver", "v412 con más inserciones de lo habitual"],
@@ -283,6 +295,7 @@ export const mergeNotIdempotent: LocalizedScenario = {
     en: {
       title: "Non-idempotent MERGE after a retry",
       summary: "After the daily job was retried, Silver has duplicated orders and Gold daily revenue is 7.8% higher.",
+      service: "orders_daily · silver.orders (MERGE)",
       business: "Finance closes the day with gold.daily_revenue. The daily job loads ERP orders into Bronze and merges them into silver.orders. Yesterday the job timed out and was relaunched in full.",
       architecture: ["Landing (ERP files)", "bronze.orders_raw (append)", "MERGE → silver.orders", "gold.daily_revenue", "Finance closing report"],
       objectiveText: "Remove duplicates without losing legitimate data, fix Gold before closing, and prevent another retry from duplicating again.",
@@ -391,6 +404,11 @@ export const mergeNotIdempotent: LocalizedScenario = {
         { id: "h3", text: "Fixing the data is not enough: the next retry would duplicate again." },
         { id: "h4", text: "Recompute Gold only once Silver is clean, and validate against the source system." },
       ],
+      messages: {
+        "finance-numbers": { from: "Finance (close)", text: "Yesterday's revenue is higher than expected and I see repeated orders in the detail. Can you check before the close?" },
+        "erp-confirms": { from: "ERP team", text: "Confirmed: yesterday the ERP sent each batch exactly once." },
+        "finance-close": { from: "Finance (close)", text: "The daily close is in 30 minutes." },
+      },
       retrospective: {
         rootCause: "The append_bronze task writes with mode(\"append\") without tracking loaded files. When the full job was relaunched, the same 8 files were appended again. The MERGE does not deduplicate its source, so it inserted both copies of each new order.",
         symptoms: ["Gold revenue 7.8% above the ERP", "1,840 duplicated order_id in Silver", "v412 with more inserts than usual"],

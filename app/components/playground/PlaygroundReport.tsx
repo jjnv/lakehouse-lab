@@ -2,8 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import type { EvaluationResult, LocalizedScenario, PlaygroundLocale, SimulationState } from "../../playground/domain/types";
+import { clockAt } from "../../playground/domain/clock";
 import { buildPostmortemMarkdown, type LessonLink } from "../../playground/evaluation/report";
-import { eventText, noteText } from "../../playground/i18n/resolve";
+import { eventText, messageCopy, noteText } from "../../playground/i18n/resolve";
 import { PLAYGROUND_UI } from "../../playground/i18n/ui";
 
 export type SaveStatus = "idle" | "saving" | "saved" | "error" | "needs-session";
@@ -18,9 +19,11 @@ type Props = {
   saveStatus: SaveStatus;
   onSave: () => void;
   onRestart: () => void;
+  /** Siguiente incidencia del catálogo, para encadenar sin volver al listado. */
+  next?: { href: string; title: string };
 };
 
-export default function PlaygroundReport({ scenario, locale, state, evaluation, lessons, authenticated, saveStatus, onSave, onRestart }: Props) {
+export default function PlaygroundReport({ scenario, locale, state, evaluation, lessons, authenticated, saveStatus, onSave, onRestart, next }: Props) {
   const ui = PLAYGROUND_UI[locale];
   const label = ui.labels;
   const copy = scenario.copy[locale];
@@ -49,7 +52,7 @@ export default function PlaygroundReport({ scenario, locale, state, evaluation, 
       <div>
         <p className="ent-kicker">{label.report}</p>
         <h2 id="pg-report-heading" ref={headingRef} tabIndex={-1}>{copy.title}</h2>
-        <p>{ui.statuses[state.status]} · {state.elapsedMinutes} {label.minutes} · {evaluation.cost} {label.units} · {ui.modes[state.mode].label}</p>
+        <p>{ui.statuses[state.status]} · {scenario.definition.incident.startsAt}–{clockAt(scenario.definition.incident.startsAt, state.elapsedMinutes)} ({state.elapsedMinutes} {label.minutes}) · {evaluation.cost} {label.units} · {ui.modes[state.mode].label}</p>
         {state.mode === "practice" ? <p className="pg-muted">{label.practiceNoScore}</p> : null}
       </div>
       <div className="pg-score" aria-label={`${label.score}: ${evaluation.score}/100`}><strong>{evaluation.score}</strong><span>/100</span><small>{label.score}</small></div>
@@ -61,6 +64,7 @@ export default function PlaygroundReport({ scenario, locale, state, evaluation, 
         ? <button type="button" className="ent-secondary-action" onClick={onSave} disabled={saveStatus === "saving" || saveStatus === "saved"}>{saveStatus === "saving" ? label.saving : label.save}</button>
         : <a className="ent-secondary-action" href={`/entrar?return_to=${returnTo}`}>{label.createSpace}</a>}
       <button type="button" className="ent-secondary-action" onClick={onRestart}>{label.restart}</button>
+      {next ? <a className="ent-secondary-action" href={next.href}>{label.nextIncident}: {next.title}</a> : null}
     </div>
     <p role="status" className="pg-save-status">{saveStatus === "saved" ? label.saved : saveStatus === "error" ? label.saveError : saveStatus === "needs-session" || !authenticated ? label.saveNeedsSession : ""}</p>
 
@@ -111,7 +115,10 @@ export default function PlaygroundReport({ scenario, locale, state, evaluation, 
 
     <details className="pg-chronology">
       <summary>{label.chronology}</summary>
-      <ol>{state.events.map((event) => <li key={event.seq} className={`is-${event.severity}`}><span>{event.atMinute} {label.minutes}</span> {eventText(scenario, locale, event.textKey)}</li>)}</ol>
+      <ol>{state.events.map((event) => {
+        const message = messageCopy(scenario, locale, event.textKey);
+        return <li key={event.seq} className={`is-${event.severity} type-${event.type}`}><span>{clockAt(scenario.definition.incident.startsAt, event.atMinute)}</span> {message ? <><strong>{message.from}:</strong> {message.text}</> : eventText(scenario, locale, event.textKey)}</li>;
+      })}</ol>
     </details>
   </section>;
 }
