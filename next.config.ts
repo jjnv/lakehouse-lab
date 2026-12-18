@@ -2,10 +2,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // El motor SQL (Rust → WebAssembly) se lee del disco en la comprobación del servidor.
+  outputFileTracingIncludes: { "/api/sql-lab/check": ["./public/wasm/**"] },
   async headers() {
     const scriptSource = process.env.NODE_ENV === "development"
-      ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
-      : "script-src 'self' 'unsafe-inline'";
+      ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'"
+      : "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'";
     const contentSecurityPolicy = [
       "default-src 'self'",
       "base-uri 'self'",

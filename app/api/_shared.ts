@@ -3,6 +3,7 @@ import type { ApiErrorBody } from "../enterprise/contracts";
 import { LearningApiError } from "../enterprise/learning-service";
 import { EnterpriseInputError, IdempotencyConflictError, LearnerAccessError } from "../enterprise/store";
 import type { LearnerContext } from "../enterprise/types";
+import { isSameOriginRequest } from "./request-origin";
 
 export const dynamic = "force-dynamic";
 
@@ -32,15 +33,13 @@ export async function readJson(request: Request): Promise<unknown> {
   if (fetchSite === "cross-site") {
     throw new LearningApiError(403, "CROSS_SITE_REQUEST", "La operación debe iniciarse desde Lakehouse Lab.");
   }
-  const origin = request.headers.get("origin");
-  if (origin) {
-    let expectedOrigin: string;
+  if (request.headers.get("origin")) {
     try {
-      expectedOrigin = new URL(request.url).origin;
+      new URL(request.url);
     } catch {
       throw new LearningApiError(400, "INVALID_REQUEST_URL", "La URL de la solicitud no es válida.");
     }
-    if (origin !== expectedOrigin) {
+    if (!isSameOriginRequest(request)) {
       throw new LearningApiError(403, "CROSS_ORIGIN_REQUEST", "La operación debe iniciarse desde el mismo origen.");
     }
   }

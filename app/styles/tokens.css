@@ -12,6 +12,10 @@
   --ll-shadow-1: 0 1px 2px rgb(0 0 0 / calc(0.18 * var(--ll-shadow-k))), 0 8px 24px rgb(0 0 0 / calc(0.16 * var(--ll-shadow-k)));
   --ll-shadow-2: 0 2px 6px rgb(0 0 0 / calc(0.2 * var(--ll-shadow-k))), 0 24px 60px rgb(0 0 0 / calc(0.28 * var(--ll-shadow-k)));
   --ll-ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+/* next/font declara --font-geist-* en <body>: las pilas tipográficas se resuelven ahí. */
+body {
   --ll-font-display: var(--font-geist-sans), "Segoe UI", system-ui, sans-serif;
   --ll-font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }

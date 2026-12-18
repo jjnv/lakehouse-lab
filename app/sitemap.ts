@@ -23,6 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entry("/simulacro/associate", 0.75),
     entry("/simulacro/professional", 0.75),
     entry("/playground", 0.8),
+    entry("/sql-lab", 0.8),
     entry("/catalogo", 0.8),
     entry("/recursos", 0.75),
     entry("/fundamentos", 0.8),

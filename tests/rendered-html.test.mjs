@@ -86,3 +86,16 @@ test("the server bundle contains the complete public launch surface", () => {
     assert.ok(new RegExp(contract, "u").test(serverJavaScript), `public launch surface is missing ${contract}`);
   }
 });
+
+test("el SQL Lab llega al cliente sin sus soluciones de referencia", async () => {
+  assert.ok(clientJavaScript.includes("/sql-lab"), "la navegación compilada debe enlazar /sql-lab");
+  assert.ok(clientJavaScript.includes("lakehouse_sql.wasm"), "el cliente carga el motor WASM");
+  const privateSource = await readFile(new URL("app/sql-lab/challenges-private.ts", root), "utf8");
+  const references = [...privateSource.matchAll(/"([a-z-]+)": `([\s\S]*?)`/g)];
+  assert.ok(references.length >= 9, "se esperaban las referencias de los 9 retos");
+  for (const [, id, sql] of references) {
+    const longestLine = sql.split("\n").map((line) => line.trim()).sort((a, b) => b.length - a.length)[0];
+    assert.ok(longestLine.length > 20, `${id} necesita una línea distintiva`);
+    assert.equal(clientJavaScript.includes(longestLine), false, `la solución de ${id} aparece en el bundle cliente`);
+  }
+});
