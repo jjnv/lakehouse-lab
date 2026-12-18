@@ -50,3 +50,6 @@ next-env.d.ts
 /.codex-audit/
 /.codex-remote-attachments/
 /.codex-*.log
+
+# rust
+/engines/sql-engine/target/
