@@ -30,6 +30,19 @@ jobs:
       - name: Verify pinned notebook guides
         run: npm run verify:community-previews
 
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      # rustup instala el toolchain fijado en rust-toolchain.toml (1.97.0 + wasm32).
+      - name: Test SQL engine
+        working-directory: engines/sql-engine
+        run: cargo test --locked
+      - name: Build SQL engine to WebAssembly
+        working-directory: engines/sql-engine
+        run: cargo build --locked --release --target wasm32-unknown-unknown
+
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 25

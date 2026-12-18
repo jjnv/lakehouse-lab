@@ -13,6 +13,15 @@ progreso cuando el visitante lo decide.
   evaluaciones, expediente, ajustes y controles con estado cliente.
 - `app/enterprise/`: casos de uso, contratos, autenticacion, busqueda,
   proyecciones publicas del curriculo y acceso al store.
+- `app/sql-lab/`: datasets, retos, comparación de resultados y servicio de
+  corrección del SQL Lab; `challenges-private.ts` (SQL de referencia) solo se
+  importa desde el servidor.
+- `engines/sql-engine/`: motor SQL en Rust compilado a WebAssembly con una ABI C
+  (`alloc`/`dealloc`/`run`); el mismo binario se usa en navegador y servidor.
+- `app/visual/`: escenas three.js, shaders GLSL, grafos de lecciones y del
+  Playground y la alternativa SVG sin WebGL.
+- `app/styles/tokens.css`: tokens `--ll-*` de color, radio, sombra y
+  movimiento para los temas claro y oscuro.
 - `app/curriculum/`: contenido editorial versionado, bancos de preguntas,
   recursos comunitarios, guias de notebooks y glosario.
 - `db/` y `drizzle/`: esquema, cliente y migraciones.
@@ -33,6 +42,8 @@ progreso cuando el visitante lo decide.
   (simulacion conceptual en el navegador; ver `docs/playground.md`).
 - `/curso/[slug]` y `/curso/[slug]/[lessonId]`: modulos y lecciones con URLs
   estables.
+- `/sql-lab` (`?reto=<id>`): retos SQL ejecutados en el navegador con el motor
+  WebAssembly; los borradores se guardan solo en `localStorage`.
 - `/metodologia`, `/changelog`, `/acerca-de`, `/privacidad`, `/terminos`,
   `/recuperar`: confianza, legal, privacidad y recuperacion.
 
@@ -50,6 +61,9 @@ navegador.
 - `/api/assessments/*`: inicio, entrega y correccion de evaluaciones en
   servidor.
 - `/api/labs/*`: atestacion de laboratorios.
+- `/api/sql-lab/check`: POST publico y sin persistencia que ejecuta la consulta
+  y la referencia con el motor en servidor y devuelve el veredicto, el motivo de
+  la diferencia y una vista previa del resultado del propio alumno.
 - `/api/playground/attempts`: GET resumen privado del Playground; POST guarda
   un intento terminado reproduciendo el motor en servidor.
 - `/api/search`: busqueda publica cacheable de modulos, lecciones, conceptos,
@@ -77,6 +91,13 @@ Sin `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN`, el desarrollo local usa SQLite en
 - Las respuestas privadas se sirven sin cache compartida.
 - Las rutas mutables validan origen, tipo de contenido y payload.
 - El usuario puede recuperar, exportar y eliminar su actividad.
+- El SQL de referencia del SQL Lab no llega al bundle cliente (prueba en
+  `tests/rendered-html.test.mjs`).
+- La CSP permite `'wasm-unsafe-eval'` para instanciar WebAssembly; no añade
+  origenes externos.
+- `lakehouse_theme` (`light`/`dark`, sin `HttpOnly` porque la escribe el
+  selector) solo guarda la preferencia visual; el servidor la lee para fijar
+  `data-theme` sin parpadeo y descarta valores desconocidos.
 
 ## Contenido editorial
 
@@ -123,6 +144,18 @@ npm run test:unit
 npm run test:e2e
 npm run db:migrate
 ```
+
+Motor SQL (requiere el toolchain de `rust-toolchain.toml`):
+
+```bash
+(cd engines/sql-engine && cargo test)
+node scripts/build-sql-engine.mjs   # recompila public/wasm/lakehouse_sql.wasm
+```
+
+Escenas 3D: los shaders viven en `app/visual/shaders/*.glsl` y Turbopack los
+importa como texto con `raw-loader` (`next.config.ts`). Cada escena se carga de
+forma diferida al entrar en pantalla, empieza en pausa con movimiento reducido y
+muestra un diagrama SVG equivalente si no hay WebGL2.
 
 `npm test` ejecuta build y las pruebas unitarias `tests/*.test.mjs`. Para
 cambios de esquema o migraciones, ejecuta tambien `npm run db:migrate` sobre una

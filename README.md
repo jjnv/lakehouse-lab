@@ -23,6 +23,9 @@ Plataforma educativa open source en español para aprender ingeniería de datos 
 - Exportación y eliminación del progreso.
 - Credenciales de finalización verificables públicamente y exportables en PDF.
 - Diseño adaptable y comprobaciones WCAG 2.2 AA.
+- **SQL Lab** (`/sql-lab`): nueve retos SQL sobre datasets medallion que se ejecutan en el navegador con un motor escrito en Rust y compilado a WebAssembly; la corrección se hace en el servidor con el mismo motor, sin enviar la solución al cliente.
+- Escenas 3D con three.js y shaders GLSL en la portada, en las lecciones clave y en el mapa de cada incidencia del Playground, con pausa, movimiento reducido y diagrama alternativo sin WebGL.
+- Tema claro y oscuro basado en tokens de diseño (`app/styles/tokens.css`), que sigue al sistema o a la elección guardada.
 - **Data Engineering Playground** (`/playground`): simulador de incidencias de producción con motor determinista, catorce escenarios bilingües agrupados en nueve áreas, evaluación en diez dimensiones e informe post mortem. Ver [docs/playground.md](docs/playground.md).
 
 ## Arquitectura
@@ -30,6 +33,8 @@ Plataforma educativa open source en español para aprender ingeniería de datos 
 - Next.js 16.2, React 19.2 y TypeScript 5.9.
 - Vercel Functions con el runtime de Node.js.
 - Turso Serverless SQLite y Drizzle ORM.
+- Motor SQL del SQL Lab en Rust (`engines/sql-engine/`) compilado a WebAssembly (`public/wasm/lakehouse_sql.wasm`).
+- Escenas 3D con three.js; shaders GLSL en `app/visual/shaders/`, cargados como texto por Turbopack.
 - Sesión anónima mediante una cookie privada, aleatoria, `HttpOnly` y `SameSite`.
 - Pruebas de contrato, currículo, renderizado, aislamiento de usuarios y accesibilidad.
 
@@ -68,7 +73,10 @@ npm run typecheck
 npm run build
 npm run test:unit
 npm run test:e2e
+(cd engines/sql-engine && cargo test)
 ```
+
+Si cambias el motor SQL, recompila el WebAssembly con `node scripts/build-sql-engine.mjs` (usa el toolchain de `rust-toolchain.toml`) y confirma el binario de `public/wasm/` junto con el código.
 
 Las mismas comprobaciones se ejecutan en cada pull request mediante GitHub
 Actions. Consulta [CONTRIBUTING.md](CONTRIBUTING.md) para el proceso editorial,
