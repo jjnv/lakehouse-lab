@@ -61,6 +61,8 @@ body {
   --ll-term-bg: #07090d;
   --ll-term-text: #e6ebf1;
   --ll-term-muted: #9aa4b1;
+  --ll-term-accent: #ff7f5c;
+  --ll-term-line: #2a303b;
   --ll-shadow-k: 1;
   --ll-focus: #ff7a4f;
   --ll-glow: rgb(240 68 35 / 0.16);
@@ -106,6 +108,8 @@ body {
   --ll-term-bg: #11151c;
   --ll-term-text: #e6ebf1;
   --ll-term-muted: #a3adba;
+  --ll-term-accent: #ff7f5c;
+  --ll-term-line: #2a303b;
   --ll-shadow-k: 0.45;
   --ll-focus: #c2410c;
   --ll-glow: rgb(194 65 12 / 0.10);
@@ -152,6 +156,8 @@ body {
     --ll-term-bg: #11151c;
     --ll-term-text: #e6ebf1;
     --ll-term-muted: #a3adba;
+    --ll-term-accent: #ff7f5c;
+    --ll-term-line: #2a303b;
     --ll-shadow-k: 0.45;
     --ll-focus: #c2410c;
     --ll-glow: rgb(194 65 12 / 0.10);

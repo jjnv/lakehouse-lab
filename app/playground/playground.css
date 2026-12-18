@@ -127,11 +127,11 @@
 .pg-evidence-item{border:1px solid var(--ent-border);border-radius:9px;background:var(--ent-subtle)}
 .pg-evidence-item summary{min-height:44px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:8px 10px;cursor:pointer;font-size:13px;font-weight:800}
 .pg-evidence-title{flex:1 1 160px}
-.pg-new{border-radius:999px;padding:1px 8px;background:var(--pg-accent);color:var(--ll-text-strong);font-size:10px;font-weight:850;text-transform:uppercase}
-.pg-terminal{margin:0 8px 8px;border:1px solid var(--ll-border);border-radius:8px;padding:10px 12px;background:var(--pg-term-bg);color:var(--pg-term-text)}
-.pg-cmd{display:flex;gap:6px;margin:0 0 8px!important;padding-bottom:8px;border-bottom:1px solid var(--ll-border);color:var(--pg-term-muted);font-size:12px!important}
-.pg-cmd span{color:var(--pg-accent);font-weight:800}
-.pg-cmd code{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 var(--font-geist-mono),monospace;color:var(--ll-muted)}
+.pg-new{border-radius:999px;padding:1px 8px;background:var(--ll-accent-strong);color:var(--ll-on-accent);font-size:10px;font-weight:850;text-transform:uppercase}
+.pg-terminal{margin:0 8px 8px;border:1px solid var(--ll-term-line);border-radius:8px;padding:10px 12px;background:var(--pg-term-bg);color:var(--pg-term-text)}
+.pg-cmd{display:flex;gap:6px;margin:0 0 8px!important;padding-bottom:8px;border-bottom:1px solid var(--ll-term-line);color:var(--pg-term-muted);font-size:12px!important}
+.pg-cmd span{color:var(--ll-term-accent);font-weight:800}
+.pg-cmd code{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 var(--font-geist-mono),monospace;color:var(--pg-term-text)}
 .pg-terminal pre{margin:0;padding:0;border:0;background:transparent;color:var(--pg-term-text);white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.55 var(--font-geist-mono),monospace}
 .pg-kind{border-radius:5px;padding:1px 6px;background:var(--ent-surface);color:var(--ent-muted);font:700 10px var(--font-geist-mono),monospace;text-transform:uppercase}
 .pg-facts{display:grid;gap:8px;margin:12px 0 0;font-size:12px}.pg-facts dt{font-weight:800}.pg-facts dd{margin:0;color:var(--ent-muted)}
