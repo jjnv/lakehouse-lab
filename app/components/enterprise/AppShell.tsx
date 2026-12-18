@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { DEFAULT_BRAND_CONFIG } from "../../enterprise/brand";
 import type { BrandConfig } from "../../enterprise/types";
 import LanguageSwitcher from "../LanguageSwitcher";
+import ThemeSwitcher from "../ThemeSwitcher";
 import { appShellText } from "../../i18n/dictionaries";
 import type { Locale } from "../../i18n/config";
 import CurriculumSearch from "./CurriculumSearch";
@@ -133,7 +134,7 @@ export default function AppShell({ active, title, children, variant, authenticat
       >
         {authenticated ? text.myAccount : text.createWorkspace}
       </a>
-      <div className="ent-shell-language"><LanguageSwitcher locale={locale} compact /></div>
+      <div className="ent-shell-language"><LanguageSwitcher locale={locale} compact /><ThemeSwitcher locale={locale} compact /></div>
       <a href="/recuperar" onClick={() => closeDrawer(false)}>{locale === "en" ? "Recover workspace" : "Recuperar espacio"}</a>
       <p>{text.project}</p>
       {/* A document navigation intentionally resets the private workspace state. */}

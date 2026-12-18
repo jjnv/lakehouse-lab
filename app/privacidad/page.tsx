@@ -33,7 +33,7 @@ const privacyText: Record<Locale, {
     lead: (date) => `Nota operativa sobre datos y controles. Última actualización: ${date}.`,
     sections: [
       { title: "Alcance", body: "Cubre la web pública, el temario, los recursos y el espacio personal de preparación." },
-      { title: "Datos tratados", body: "Usamos un identificador anónimo en cookie privada, progreso, resultados, preferencias y datos técnicos mínimos de integridad." },
+      { title: "Datos tratados", body: "Usamos un identificador anónimo en cookie privada, progreso, resultados, preferencias y datos técnicos mínimos de integridad. El idioma y el tema visual se recuerdan en cookies propias que no identifican a nadie." },
       { title: "Infraestructura", body: "El sitio corre en Vercel y guarda progreso en Turso. La identidad se resuelve en servidor; no se acepta un userId enviado por el navegador." },
       { title: "Conservación", body: "El progreso se conserva mientras usas el espacio. Puedes exportarlo, borrarlo y rotar o revocar códigos de recuperación." },
     ],
@@ -50,7 +50,7 @@ const privacyText: Record<Locale, {
     lead: (date) => `Operational note about data and controls. Last updated: ${date}.`,
     sections: [
       { title: "Scope", body: "Covers the public website, curriculum, resources, and personal preparation workspace." },
-      { title: "Data processed", body: "We use an anonymous identifier in a private cookie, progress, results, preferences, and minimal technical integrity data." },
+      { title: "Data processed", body: "We use an anonymous identifier in a private cookie, progress, results, preferences, and minimal technical integrity data. Language and visual theme are remembered in first-party cookies that identify no one." },
       { title: "Infrastructure", body: "The site runs on Vercel and stores progress in Turso. Identity is resolved server-side; a browser-sent userId is not accepted." },
       { title: "Retention", body: "Progress is retained while you use the workspace. You can export it, delete it, and rotate or revoke recovery codes." },
     ],

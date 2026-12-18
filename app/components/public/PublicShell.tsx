@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import LanguageSwitcher from "../LanguageSwitcher";
+import ThemeSwitcher from "../ThemeSwitcher";
 import { PROJECT_NAME, PROJECT_REPOSITORY_URL } from "../../project-info";
 import { publicShellText } from "../../i18n/dictionaries";
 import type { Locale } from "../../i18n/config";
@@ -108,6 +109,7 @@ export default function PublicShell({
           <nav aria-label={text.publicNav}><PublicNavigationLinks locale={locale} active={active} onNavigate={closeMenu} /></nav>
         )}
 
+        <ThemeSwitcher locale={locale} compact />
         <a className="public-header-action" href={accountHref}>{effectiveAccountLabel}</a>
 
         {mobileNavigation ? (
@@ -134,6 +136,7 @@ export default function PublicShell({
             </div>
             <nav aria-label={text.publicNav}><div><PublicNavigationLinks locale={locale} active={active} onNavigate={closeMenu} /></div></nav>
             <LanguageSwitcher locale={locale} compact />
+            <ThemeSwitcher locale={locale} compact />
           </dialog>
         ) : null}
       </header>
@@ -146,6 +149,7 @@ export default function PublicShell({
           </Link>
           <p>{text.footerDisclaimer}</p>
           <LanguageSwitcher locale={locale} compact />
+          <ThemeSwitcher locale={locale} />
         </div>
         <nav aria-label={text.projectInfo}>
           <Link href="/metodologia">{text.links.methodology}</Link>

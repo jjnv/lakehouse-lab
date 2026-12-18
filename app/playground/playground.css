@@ -1,5 +1,5 @@
 /* Data Engineering Playground: reutiliza los tokens ent-* de Lakehouse Lab. */
-.pg-page{--pg-accent:#ff6a45;--pg-ok:var(--ent-success);--pg-bad:var(--ent-danger);--pg-warn:var(--ent-warning);--pg-bad-text:#ff7b72;--pg-term-bg:#07090d;--pg-term-text:#e6ebf1;--pg-term-muted:#9aa4b1}
+.pg-page{--pg-accent:var(--ll-accent);--pg-ok:var(--ent-success);--pg-bad:var(--ent-danger);--pg-warn:var(--ent-warning);--pg-bad-text:var(--ll-danger);--pg-term-bg:var(--ll-term-bg);--pg-term-text:var(--ll-term-text);--pg-term-muted:var(--ll-term-muted)}
 .pg-muted{color:var(--ent-muted);font-size:13px}
 .pg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .pg-synthetic{margin:0;border:1px dashed var(--ent-border);border-radius:10px;padding:8px 12px;background:var(--ent-subtle);color:var(--ent-text);font-size:12px}
@@ -12,7 +12,7 @@
 
 /* Severidad del aviso de guardia */
 .pg-sev{display:inline-flex;align-items:center;border-radius:5px;padding:2px 6px;font:800 10px/1.4 var(--font-geist-mono),monospace;letter-spacing:.04em;white-space:nowrap}
-.pg-sev-1{background:#b83a33;color:#fff}.pg-sev-2{background:#d29d31;color:#111}.pg-sev-3{background:#3f6f8f;color:#fff}
+.pg-sev-1{background:var(--ll-danger);color:var(--ll-bg)}.pg-sev-2{background:var(--ll-warning);color:var(--ll-bg)}.pg-sev-3{background:var(--ll-info);color:var(--ll-bg)}
 
 /* Continuar actividad */
 .pg-resume-card{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;border:1px solid var(--ent-border);border-radius:12px;padding:12px 16px;background:var(--ent-surface)}
@@ -65,7 +65,7 @@
 .pg-workspace{display:grid;gap:12px;min-width:0}
 .pg-resume{margin:0;font-size:13px;color:var(--ent-success)}
 .pg-pager{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) auto;gap:12px 20px;align-items:center;border:1px solid var(--ent-border);border-left:4px solid var(--pg-warn);border-radius:12px;padding:12px 16px;background:var(--ent-surface)}
-.pg-pager-1{border-left-color:#b83a33}.pg-pager-3{border-left-color:#3f6f8f}
+.pg-pager-1{border-left-color:var(--ll-danger)}.pg-pager-3{border-left-color:var(--ll-info)}
 .pg-pager-id{display:flex;gap:10px;align-items:center;min-width:0}
 .pg-pager-id strong{display:block;overflow-wrap:anywhere;font:700 13px/1.35 var(--font-geist-mono),monospace}
 .pg-pager-id span:not(.pg-sev){display:block;color:var(--ent-muted);font-size:12px}
@@ -127,11 +127,11 @@
 .pg-evidence-item{border:1px solid var(--ent-border);border-radius:9px;background:var(--ent-subtle)}
 .pg-evidence-item summary{min-height:44px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:8px 10px;cursor:pointer;font-size:13px;font-weight:800}
 .pg-evidence-title{flex:1 1 160px}
-.pg-new{border-radius:999px;padding:1px 8px;background:var(--pg-accent);color:#111;font-size:10px;font-weight:850;text-transform:uppercase}
-.pg-terminal{margin:0 8px 8px;border:1px solid #2a303b;border-radius:8px;padding:10px 12px;background:var(--pg-term-bg);color:var(--pg-term-text)}
-.pg-cmd{display:flex;gap:6px;margin:0 0 8px!important;padding-bottom:8px;border-bottom:1px solid #2a303b;color:var(--pg-term-muted);font-size:12px!important}
+.pg-new{border-radius:999px;padding:1px 8px;background:var(--pg-accent);color:var(--ll-text-strong);font-size:10px;font-weight:850;text-transform:uppercase}
+.pg-terminal{margin:0 8px 8px;border:1px solid var(--ll-border);border-radius:8px;padding:10px 12px;background:var(--pg-term-bg);color:var(--pg-term-text)}
+.pg-cmd{display:flex;gap:6px;margin:0 0 8px!important;padding-bottom:8px;border-bottom:1px solid var(--ll-border);color:var(--pg-term-muted);font-size:12px!important}
 .pg-cmd span{color:var(--pg-accent);font-weight:800}
-.pg-cmd code{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 var(--font-geist-mono),monospace;color:#c9d4e0}
+.pg-cmd code{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 var(--font-geist-mono),monospace;color:var(--ll-muted)}
 .pg-terminal pre{margin:0;padding:0;border:0;background:transparent;color:var(--pg-term-text);white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.55 var(--font-geist-mono),monospace}
 .pg-kind{border-radius:5px;padding:1px 6px;background:var(--ent-surface);color:var(--ent-muted);font:700 10px var(--font-geist-mono),monospace;text-transform:uppercase}
 .pg-facts{display:grid;gap:8px;margin:12px 0 0;font-size:12px}.pg-facts dt{font-weight:800}.pg-facts dd{margin:0;color:var(--ent-muted)}

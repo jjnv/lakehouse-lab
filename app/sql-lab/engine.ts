@@ -16,11 +16,11 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
 export async function createSqlEngine(bytes: BufferSource): Promise<SqlEngine> {
-  const module = await WebAssembly.compile(bytes);
-  let exports = (await WebAssembly.instantiate(module, {})).exports as unknown as EngineExports;
+  const compiled = await WebAssembly.compile(bytes);
+  let exports = (await WebAssembly.instantiate(compiled, {})).exports as unknown as EngineExports;
 
   async function reset() {
-    exports = (await WebAssembly.instantiate(module, {})).exports as unknown as EngineExports;
+    exports = (await WebAssembly.instantiate(compiled, {})).exports as unknown as EngineExports;
   }
 
   return {

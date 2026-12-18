@@ -1,0 +1,155 @@
+/*
+ * Lakehouse Lab design tokens.
+ * Generated palette: dark is the historical look; light is the paper variant.
+ * Theme resolution: <html data-theme="light|dark"> comes from the lakehouse_theme
+ * cookie (server). Without it the operating system preference decides.
+ */
+:root {
+  --ll-radius-sm: 8px;
+  --ll-radius-md: 12px;
+  --ll-radius-lg: 18px;
+  --ll-radius-xl: 28px;
+  --ll-shadow-1: 0 1px 2px rgb(0 0 0 / calc(0.18 * var(--ll-shadow-k))), 0 8px 24px rgb(0 0 0 / calc(0.16 * var(--ll-shadow-k)));
+  --ll-shadow-2: 0 2px 6px rgb(0 0 0 / calc(0.2 * var(--ll-shadow-k))), 0 24px 60px rgb(0 0 0 / calc(0.28 * var(--ll-shadow-k)));
+  --ll-ease: cubic-bezier(.2, .8, .2, 1);
+  --ll-font-display: var(--font-geist-sans), "Segoe UI", system-ui, sans-serif;
+  --ll-font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ll-bg: #07090d;
+  --ll-bg-raised: #0a0e14;
+  --ll-surface: #10151d;
+  --ll-surface-2: #151d27;
+  --ll-surface-3: #1b2430;
+  --ll-sunken: #0b0f15;
+  --ll-border: #2a303b;
+  --ll-border-strong: #3a4350;
+  --ll-text: #f5f7fa;
+  --ll-text-strong: #ffffff;
+  --ll-muted: #b8c0cb;
+  --ll-subtle: #8f99a7;
+  --ll-accent: #ff6a45;
+  --ll-accent-strong: #d63a1c;
+  --ll-accent-soft: #24130f;
+  --ll-accent-line: #6b2a1c;
+  --ll-on-accent: #ffffff;
+  --ll-danger: #ff8178;
+  --ll-danger-soft: #2a1214;
+  --ll-danger-line: #6e2b2b;
+  --ll-warning: #e6b450;
+  --ll-warning-soft: #261d0c;
+  --ll-warning-line: #6b5320;
+  --ll-success: #4cc38a;
+  --ll-success-soft: #0f241a;
+  --ll-success-line: #24553d;
+  --ll-info: #79b8ff;
+  --ll-info-soft: #0e1d2e;
+  --ll-info-line: #24496e;
+  --ll-secondary: #b9a6ff;
+  --ll-secondary-soft: #1a1630;
+  --ll-secondary-line: #4a3d7a;
+  --ll-bronze: #d98a54;
+  --ll-silver: #c9d1db;
+  --ll-gold: #f2c14e;
+  --ll-term-bg: #07090d;
+  --ll-term-text: #e6ebf1;
+  --ll-term-muted: #9aa4b1;
+  --ll-shadow-k: 1;
+  --ll-focus: #ff7a4f;
+  --ll-glow: rgb(240 68 35 / 0.16);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ll-bg: #f5f3ee;
+  --ll-bg-raised: #faf9f6;
+  --ll-surface: #ffffff;
+  --ll-surface-2: #f1eee8;
+  --ll-surface-3: #e8e4dc;
+  --ll-sunken: #fbfaf7;
+  --ll-border: #dcd7cc;
+  --ll-border-strong: #a39c8f;
+  --ll-text: #1b1d22;
+  --ll-text-strong: #0d0e11;
+  --ll-muted: #4b5160;
+  --ll-subtle: #5d6371;
+  --ll-accent: #b2330f;
+  --ll-accent-strong: #c2410c;
+  --ll-accent-soft: #fdece6;
+  --ll-accent-line: #efb9a6;
+  --ll-on-accent: #ffffff;
+  --ll-danger: #b42318;
+  --ll-danger-soft: #fdeceb;
+  --ll-danger-line: #efb4ae;
+  --ll-warning: #8a5a00;
+  --ll-warning-soft: #fdf3dc;
+  --ll-warning-line: #e5cd8e;
+  --ll-success: #1e7448;
+  --ll-success-soft: #e7f4ec;
+  --ll-success-line: #a7d4b9;
+  --ll-info: #1d5d9b;
+  --ll-info-soft: #e8f1fb;
+  --ll-info-line: #a8c6e6;
+  --ll-secondary: #5b3fa8;
+  --ll-secondary-soft: #f0ecfa;
+  --ll-secondary-line: #c8bbe8;
+  --ll-bronze: #a4561f;
+  --ll-silver: #6b7787;
+  --ll-gold: #9a6b00;
+  --ll-term-bg: #11151c;
+  --ll-term-text: #e6ebf1;
+  --ll-term-muted: #a3adba;
+  --ll-shadow-k: 0.45;
+  --ll-focus: #c2410c;
+  --ll-glow: rgb(194 65 12 / 0.10);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --ll-bg: #f5f3ee;
+    --ll-bg-raised: #faf9f6;
+    --ll-surface: #ffffff;
+    --ll-surface-2: #f1eee8;
+    --ll-surface-3: #e8e4dc;
+    --ll-sunken: #fbfaf7;
+    --ll-border: #dcd7cc;
+    --ll-border-strong: #a39c8f;
+    --ll-text: #1b1d22;
+    --ll-text-strong: #0d0e11;
+    --ll-muted: #4b5160;
+    --ll-subtle: #5d6371;
+    --ll-accent: #b2330f;
+    --ll-accent-strong: #c2410c;
+    --ll-accent-soft: #fdece6;
+    --ll-accent-line: #efb9a6;
+    --ll-on-accent: #ffffff;
+    --ll-danger: #b42318;
+    --ll-danger-soft: #fdeceb;
+    --ll-danger-line: #efb4ae;
+    --ll-warning: #8a5a00;
+    --ll-warning-soft: #fdf3dc;
+    --ll-warning-line: #e5cd8e;
+    --ll-success: #1e7448;
+    --ll-success-soft: #e7f4ec;
+    --ll-success-line: #a7d4b9;
+    --ll-info: #1d5d9b;
+    --ll-info-soft: #e8f1fb;
+    --ll-info-line: #a8c6e6;
+    --ll-secondary: #5b3fa8;
+    --ll-secondary-soft: #f0ecfa;
+    --ll-secondary-line: #c8bbe8;
+    --ll-bronze: #a4561f;
+    --ll-silver: #6b7787;
+    --ll-gold: #9a6b00;
+    --ll-term-bg: #11151c;
+    --ll-term-text: #e6ebf1;
+    --ll-term-muted: #a3adba;
+    --ll-shadow-k: 0.45;
+    --ll-focus: #c2410c;
+    --ll-glow: rgb(194 65 12 / 0.10);
+  }
+}
