@@ -217,7 +217,7 @@ test("retains static accessibility contracts in the shell, course and assessment
   const assessment = sources["app/components/enterprise/AssessmentPanel.tsx"];
   const styles = sources["app/globals.css"];
 
-  assert.match(layout, /<html lang=\{locale\}>/u);
+  assert.match(layout, /<html lang=\{locale\}[\s>]/u);
   assert.match(shell, /href="#main-content">\{text\.skip\}/u);
   assert.ok(shell.indexOf("<header") < shell.indexOf('<main id="main-content"'));
   assert.match(shell, /aria-current=\{isCurrent \? "page" : undefined\}/u);

@@ -33,13 +33,15 @@ export async function readJson(request: Request): Promise<unknown> {
   if (fetchSite === "cross-site") {
     throw new LearningApiError(403, "CROSS_SITE_REQUEST", "La operación debe iniciarse desde Lakehouse Lab.");
   }
-  if (request.headers.get("origin")) {
+  const origin = request.headers.get("origin");
+  if (origin) {
+    let expectedOrigin: string;
     try {
-      new URL(request.url);
+      expectedOrigin = new URL(request.url).origin;
     } catch {
       throw new LearningApiError(400, "INVALID_REQUEST_URL", "La URL de la solicitud no es válida.");
     }
-    if (!isSameOriginRequest(request)) {
+    if (origin !== expectedOrigin && !isSameOriginRequest(request)) {
       throw new LearningApiError(403, "CROSS_ORIGIN_REQUEST", "La operación debe iniciarse desde el mismo origen.");
     }
   }
