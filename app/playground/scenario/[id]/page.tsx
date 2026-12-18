@@ -7,6 +7,8 @@ import { getRequestLocale } from "../../../i18n/server";
 import { lessonLinks } from "../../curriculum-links";
 import { PLAYGROUND_UI } from "../../i18n/ui";
 import { scenarioById } from "../../scenarios";
+import SceneFigure from "../../../visual/SceneFigure";
+import { hotNodeFor, PLATFORM_GRAPH } from "../../../visual/graphs";
 import "../../playground.css";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +33,8 @@ export default async function PlaygroundScenarioPage({ params }: { params: Promi
   const definition = scenario.definition;
   const lessons = lessonLinks(definition.curriculum, locale);
   const authenticated = Boolean(context.learner);
+  const hot = hotNodeFor(definition.category);
+  const hotLabel = PLATFORM_GRAPH.nodes.find((node) => node.id === hot)?.label[locale] ?? hot;
   return <AppShell active="playground" title={copy.title} variant={authenticated ? "workspace" : "explore"} authenticated={authenticated} brand={context.brand} userDisplayName={context.userDisplayName} locale={locale}>
     <div className="ent-page-stack pg-page">
       <nav className="ent-breadcrumbs pg-breadcrumbs" aria-label={locale === "en" ? "Breadcrumbs" : "Migas de pan"}><a href="/playground">Playground</a> <span aria-hidden="true">/</span> <span aria-current="page">{copy.title}</span></nav>
@@ -38,6 +42,13 @@ export default async function PlaygroundScenarioPage({ params }: { params: Promi
         <p className="ent-kicker">{ui.categories[definition.category]} · {ui.difficulties[definition.difficulty]} · <span className="pg-badge">{ui.executionKinds[definition.executionKind]}</span></p>
         <p className="pg-lead">{copy.summary}</p>
       </header>
+      <SceneFigure
+        className="ll-platform-scene"
+        scene={{ kind: "platform", hot }}
+        locale={locale}
+        title={locale === "en" ? "Platform map" : "Mapa de la plataforma"}
+        description={locale === "en" ? `The incident starts in ${hotLabel}: follow how it affects the layers downstream.` : `El incidente empieza en ${hotLabel}: sigue cómo afecta a las capas posteriores.`}
+      />
       <IncidentWorkspace scenarioId={definition.id} locale={locale} authenticated={authenticated} lessons={lessons} />
       <details className="pg-metadata">
         <summary>{ui.labels.metadata}</summary>

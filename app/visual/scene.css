@@ -1,0 +1,86 @@
+/* Escenas 3D (three.js + GLSL). Solo tokens --ll-*. */
+.ll-scene { display: grid; gap: 10px; margin: 0; }
+.ll-scene figcaption { display: grid; gap: 2px; color: var(--ll-muted); font-size: 14px; }
+.ll-scene figcaption strong { color: var(--ll-text-strong); font-size: 15px; }
+
+.ll-scene-stage {
+  position: relative;
+  height: var(--ll-scene-height, 280px);
+  overflow: hidden;
+  border: 1px solid var(--ll-border);
+  border-radius: var(--ll-radius-lg);
+  background:
+    radial-gradient(70% 90% at 50% 100%, color-mix(in srgb, var(--ll-accent-strong) 10%, transparent), transparent 70%),
+    radial-gradient(60% 70% at 15% 0%, color-mix(in srgb, var(--ll-info) 9%, transparent), transparent 70%),
+    var(--ll-sunken);
+}
+.ll-scene-stage canvas { display: block; width: 100%; height: 100%; }
+.ll-scene-stage[data-scene-state="idle"] canvas,
+.ll-scene-stage[data-scene-state="loading"] canvas { opacity: 0; }
+.ll-scene-stage[data-scene-state="ready"] canvas { opacity: 1; transition: opacity .5s var(--ll-ease); }
+.ll-scene-stage[data-scene-state="unsupported"] { height: auto; padding: 12px; }
+
+.ll-scene-labels { position: absolute; inset: 0; pointer-events: none; }
+.ll-scene-labels span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 1px solid var(--ll-border);
+  border-radius: 999px;
+  padding: 1px 8px;
+  background: color-mix(in srgb, var(--ll-surface) 86%, transparent);
+  color: var(--ll-text);
+  font: 650 11px/1.5 var(--ll-font-mono);
+  white-space: nowrap;
+}
+.ll-scene-labels span[data-hot] { border-color: var(--ll-danger); color: var(--ll-danger); font-weight: 800; }
+
+.ll-scene-toggle {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  min-width: 36px;
+  min-height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ll-border-strong);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ll-surface) 88%, transparent);
+  color: var(--ll-text);
+  cursor: pointer;
+}
+.ll-scene-toggle:hover { border-color: var(--ll-accent-strong); color: var(--ll-accent); }
+.ll-scene-toggle:focus-visible { outline: 3px solid var(--ll-focus); outline-offset: 2px; }
+
+.ll-scene-diagram { display: block; width: 100%; max-height: 260px; }
+.ll-scene-diagram line { stroke: var(--ll-border-strong); stroke-width: .05; }
+.ll-scene-diagram circle { fill: var(--ll-surface-2); stroke: var(--ll-muted); stroke-width: .06; }
+.ll-scene-diagram text { fill: var(--ll-text); font: 600 .34px var(--ll-font-mono); }
+.ll-scene-diagram .is-hot circle { stroke: var(--ll-danger); stroke-width: .12; }
+.ll-scene-diagram .is-bronze circle { stroke: var(--ll-bronze); }
+.ll-scene-diagram .is-silver circle { stroke: var(--ll-silver); }
+.ll-scene-diagram .is-gold circle { stroke: var(--ll-gold); }
+.ll-scene-diagram .is-accent circle { stroke: var(--ll-accent); }
+.ll-scene-diagram .is-info circle { stroke: var(--ll-info); }
+.ll-scene-diagram .is-success circle { stroke: var(--ll-success); }
+.ll-scene-diagram .is-secondary circle { stroke: var(--ll-secondary); }
+
+.ll-hero-scene { margin: -4px -4px 14px; }
+.ll-hero-scene .ll-scene-stage { --ll-scene-height: 230px; border-color: transparent; background: transparent; }
+
+.ll-lesson-scene { margin: 4px 0 8px; }
+.ll-lesson-scene .ll-scene-stage { --ll-scene-height: 240px; }
+.ll-platform-scene .ll-scene-stage { --ll-scene-height: 320px; }
+
+@media (max-width: 600px) {
+  .ll-scene-stage { --ll-scene-height: 210px; }
+  .ll-hero-scene .ll-scene-stage { --ll-scene-height: 190px; }
+}
+
+@media (forced-colors: active) {
+  .ll-scene-stage canvas, .ll-scene-labels { display: none; }
+  .ll-scene-stage { height: auto; }
+}
+
+/* Sin WebGL la portada ya explica las capas con la lista: no se deja un hueco vacío. */
+.ll-hero-scene .ll-scene-stage[data-scene-state="unsupported"] { display: none; }

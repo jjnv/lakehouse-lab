@@ -5,6 +5,7 @@ import { getRequestLocale } from "./i18n/server";
 import { localizeModule } from "./i18n/curriculum";
 import type { Locale } from "./i18n/config";
 import { getSessionUser, sessionStartPath } from "./session-auth";
+import LakehouseHero from "./visual/LakehouseHero";
 
 export const dynamic = "force-dynamic";
 
@@ -119,6 +120,7 @@ export default async function RootPage() {
           </div>
           <figure className="public-home-visual">
             <figcaption>{text.layersCaption}</figcaption>
+            <LakehouseHero locale={locale} />
             <ol className="public-home-layers">
               {text.layers.map((layer) => (
                 <li key={layer.name} data-tone={layer.tone}>

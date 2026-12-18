@@ -17,6 +17,8 @@ import { SaveState, useDashboard } from "./useDashboard";
 import { courseWorkspaceText } from "../../i18n/dictionaries";
 import { localizeReviewDate } from "../../i18n/curriculum";
 import type { Locale } from "../../i18n/config";
+import SceneFigure from "../../visual/SceneFigure";
+import { PRESET_COPY, sceneForModule } from "../../visual/graphs";
 
 type CourseSection = "lessons" | "lab" | "quiz" | "resources";
 
@@ -692,6 +694,7 @@ export default function CourseWorkspace({
         .filter((item) => item.lesson.id === initialLessonId)
     : module.lessons.map((lesson, index) => ({ lesson, index }));
   const focusedLesson = visibleLessons[0] ?? null;
+  const lessonScene = sceneForModule(module.id);
   const focusedLessonMinutes = Math.max(12, Math.round((module.minutes * 0.5) / module.lessons.length));
 
   if (personalized && state.loading)
@@ -762,6 +765,9 @@ export default function CourseWorkspace({
             </header>
           </>
         )}
+        {lessonScene && (!singleLessonMode || focusedLesson?.index === 0) ? (
+          <SceneFigure className="ll-lesson-scene" scene={{ kind: "lesson", preset: lessonScene }} locale={locale} title={PRESET_COPY[lessonScene][locale].title} description={PRESET_COPY[lessonScene][locale].description} />
+        ) : null}
         <details className="ent-editorial-meta">
           <summary>{locale === "en" ? "Details" : "Detalles"}</summary>
           <div>

@@ -4,6 +4,12 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // El motor SQL (Rust → WebAssembly) se lee del disco en la comprobación del servidor.
   outputFileTracingIncludes: { "/api/sql-lab/check": ["./public/wasm/**"] },
+  // Los shaders GLSL de las escenas 3D se importan como texto.
+  turbopack: {
+    rules: {
+      "*.glsl": { loaders: ["raw-loader"], as: "*.js" },
+    },
+  },
   async headers() {
     const scriptSource = process.env.NODE_ENV === "development"
       ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'"
