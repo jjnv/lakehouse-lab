@@ -30,6 +30,10 @@ test("la portada renderiza la carta batimétrica en GLSL sin errores de shader y
   await expect(page.locator(".carta-chart-overlay")).toHaveAttribute("aria-hidden", "true");
   const toggle = stage.getByRole("button", { name: "Pausar animación" });
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  // El botón es un círculo en la esquina superior derecha, no una franja estirada por estilos ajenos.
+  const [toggleBox, stageBox] = [await toggle.boundingBox(), await stage.boundingBox()];
+  expect(toggleBox!.height).toBeLessThan(60);
+  expect(toggleBox!.y - stageBox!.y).toBeLessThan(40);
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
   await toggle.press("Enter");

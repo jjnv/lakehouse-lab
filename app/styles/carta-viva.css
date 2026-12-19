@@ -470,8 +470,9 @@
 }
 
 /* Escenas 3D de lección y plataforma: el marco sigue el radio de las cartelas. */
-:root .ll-scene-stage { border-radius: var(--viva-r-card); }
-:root .ll-scene-stage .ll-scene-toggle { right: 14px; bottom: 14px; }
+/* Solo figure.ll-scene: la carta de la portada usa el mismo escenario con su propio encaje. */
+:root .ll-scene > .ll-scene-stage { border-radius: var(--viva-r-card); }
+:root .ll-scene > .ll-scene-stage .ll-scene-toggle { right: 14px; bottom: 14px; }
 :root .pg-sev,
 :root .pg-badge,
 :root .pg-new { border-radius: var(--viva-pill); }
