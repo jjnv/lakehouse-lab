@@ -24,7 +24,8 @@ Plataforma educativa open source en español para aprender ingeniería de datos 
 - Credenciales de finalización verificables públicamente y exportables en PDF.
 - Diseño adaptable y comprobaciones WCAG 2.2 AA.
 - **SQL Lab** (`/sql-lab`): nueve retos SQL sobre datasets medallion que se ejecutan en el navegador con un motor escrito en Rust y compilado a WebAssembly; la corrección se hace en el servidor con el mismo motor, sin enviar la solución al cliente.
-- Escenas 3D con three.js y shaders GLSL en la portada, en las lecciones clave y en el mapa de cada incidencia del Playground, con pausa, movimiento reducido y diagrama alternativo sin WebGL.
+- Identidad visual «Carta batimétrica»: la interfaz se dibuja como una carta náutica (isóbatas, derrotas punteadas, cifras de sonda en serif, cartelas de doble filete), con Newsreader, Instrument Sans y Geist Mono.
+- La portada es una carta batimétrica generada en GLSL (WebGL2) con la ruta de aprendizaje como derrota de sondeo; las lecciones clave y el mapa de cada incidencia del Playground usan grafos planos con three.js y shaders GLSL. Todas las escenas tienen pausa, respetan el movimiento reducido y ofrecen una alternativa SVG sin WebGL.
 - Tema claro y oscuro basado en tokens de diseño (`app/styles/tokens.css`), que sigue al sistema o a la elección guardada.
 - **Data Engineering Playground** (`/playground`): simulador de incidencias de producción con motor determinista, catorce escenarios bilingües agrupados en nueve áreas, evaluación en diez dimensiones e informe post mortem. Ver [docs/playground.md](docs/playground.md).
 
@@ -34,7 +35,7 @@ Plataforma educativa open source en español para aprender ingeniería de datos 
 - Vercel Functions con el runtime de Node.js.
 - Turso Serverless SQLite y Drizzle ORM.
 - Motor SQL del SQL Lab en Rust (`engines/sql-engine/`) compilado a WebAssembly (`public/wasm/lakehouse_sql.wasm`).
-- Escenas 3D con three.js; shaders GLSL en `app/visual/shaders/`, cargados como texto por Turbopack.
+- Escenas WebGL: la carta de la portada en WebGL2 puro y los grafos con three.js; shaders GLSL en `app/visual/shaders/`, cargados como texto por Turbopack. La batimetría (`app/visual/bathymetry.ts`) es TypeScript puro compartido por el shader, el SVG de reserva y las pruebas.
 - Sesión anónima mediante una cookie privada, aleatoria, `HttpOnly` y `SameSite`.
 - Pruebas de contrato, currículo, renderizado, aislamiento de usuarios y accesibilidad.
 

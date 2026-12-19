@@ -695,6 +695,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Reflujo a 320 px: el selector de paneles del Playground puede pasar a dos filas. */
+@media (max-width: 380px) {
+  :root .pg-panel-switch {
+    flex-wrap: wrap;
+  }
+}
+
 @media (forced-colors: active) {
   .ent-course-reader,
   .ent-section,

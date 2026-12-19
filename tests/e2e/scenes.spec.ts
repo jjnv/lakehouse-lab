@@ -19,14 +19,15 @@ async function hasWebGL2(page: Page) {
 
 test.describe.configure({ mode: "serial" });
 
-test("la portada renderiza la escena 3D sin errores de shader y se puede pausar", async ({ page }) => {
+test("la portada renderiza la carta batimétrica en GLSL sin errores de shader y se puede pausar", async ({ page }) => {
   const errors = collectRenderErrors(page);
   await page.goto("/");
   test.skip(!(await hasWebGL2(page)), "El navegador de pruebas no ofrece WebGL2");
-  const stage = page.locator(".ll-hero-scene .ll-scene-stage");
+  const stage = page.locator(".carta-chart .ll-scene-stage");
   await stage.scrollIntoViewIfNeeded();
   await expect(stage).toHaveAttribute("data-scene-state", "ready", { timeout: 20_000 });
   await expect(stage.locator("canvas")).toHaveAttribute("aria-hidden", "true");
+  await expect(page.locator(".carta-chart-overlay")).toHaveAttribute("aria-hidden", "true");
   const toggle = stage.getByRole("button", { name: "Pausar animación" });
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
   await toggle.click();
@@ -74,8 +75,11 @@ test("sin WebGL se muestra el diagrama equivalente y el componente afectado", as
   await expect(page.locator(".ll-platform-scene figcaption")).toContainText("El incidente empieza en Unity Catalog");
 
   await page.goto("/");
-  await expect(page.locator(".ll-hero-scene .ll-scene-stage")).toHaveAttribute("data-scene-state", "unsupported");
-  await expect(page.locator(".ll-hero-scene .ll-scene-stage")).toBeHidden();
+  await expect(page.locator(".carta-chart .ll-scene-stage")).toHaveAttribute("data-scene-state", "unsupported");
+  await expect(page.locator(".carta-chart .ll-scene-stage")).toBeHidden();
+  // Sin WebGL la carta conserva sus isóbatas y la derrota en SVG, y la leyenda sigue visible.
+  await expect(page.locator(".carta-chart-contours path").first()).toBeVisible();
+  await expect(page.locator(".carta-chart-route")).toBeVisible();
   await expect(page.locator(".public-home-layers li")).toHaveCount(5);
   expect(errors).toEqual([]);
 });

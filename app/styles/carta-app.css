@@ -5,7 +5,8 @@
  *  1. Barra lateral: una derrota punteada con marcas de sondeo; la página actual, boya rellena.
  *  2. Cabecera de trabajo: papel y filete, sin sombras.
  *  3. Temario: cada fase es una sección con filete de tinta; cada módulo, una sonda numerada.
- *  4. Lección: medidor de profundidad, índice como escala vertical y columna de lectura en serif.
+ *  4. Lección: medidor de profundidad, índice numerado y columna de lectura en serif.
+ *  5. Paneles de seguimiento: cifras y rótulos en serif.
  */
 
 /* ───────────────────────── 1. Barra lateral ───────────────────────── */
@@ -799,6 +800,26 @@
 .ent-shell .ent-lesson-body > footer > span {
   color: var(--ll-deep);
   font: italic 400 15px var(--ll-font-serif);
+}
+
+/* ───────────────────────── 5. Paneles de seguimiento ───────────────────────── */
+
+.ent-shell .ent-week-card span,
+.ent-shell .ent-simulator-context span {
+  color: var(--ll-deep);
+  font: italic 400 15px/1.3 var(--ll-font-serif);
+}
+
+.ent-shell .ent-week-card strong,
+.ent-shell .ent-simulator-context strong {
+  color: var(--ll-ink);
+  font: 500 32px/1.1 var(--ll-font-serif);
+  letter-spacing: -.01em;
+}
+
+.ent-shell .ent-week-card small {
+  color: var(--ll-muted);
+  font: italic 400 14px var(--ll-font-serif);
 }
 
 /* ───────────────────────── Ajustes de ancho ───────────────────────── */

@@ -361,16 +361,16 @@
 
 .public-phase-list li {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-columns: 56px minmax(0, 1fr);
   gap: 18px;
   padding: 24px 0;
   border-bottom: 1px solid var(--public-line);
 }
 
 .public-phase-list li > span {
-  padding-top: 4px;
-  color: var(--public-accent);
-  font: 600 13px var(--ll-font-mono);
+  color: var(--ll-deep);
+  font: italic 400 34px/1 var(--ll-font-serif);
+  text-align: right;
 }
 
 .public-phase-list h2 {
@@ -1103,6 +1103,18 @@
   flex: 0 0 auto;
 }
 
+/* Antes de hidratar (o sin JavaScript) el menú se muestra en línea: que envuelva en su propia fila. */
+@media (max-width: 1080px) {
+  .public-header > nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0 18px;
+    border-top: 1px solid var(--public-line);
+  }
+}
+
 @media (max-width: 950px) {
   .public-header {
     grid-template-columns: minmax(0, 1fr) auto auto auto;
@@ -1184,8 +1196,12 @@
   }
 
   .public-phase-list li {
-    grid-template-columns: 32px minmax(0, 1fr);
+    grid-template-columns: 38px minmax(0, 1fr);
     gap: 10px;
+  }
+
+  .public-phase-list li > span {
+    font-size: 26px;
   }
 
   .public-recovery-form .public-primary {
@@ -1270,10 +1286,11 @@
 
 .public-document .public-foundations-toc {
   margin-top: 36px;
-  border: 1px solid var(--public-line);
-  border-radius: 4px;
-  padding: 20px;
-  background: var(--public-surface);
+  border: 0;
+  border-top: 2px solid var(--ll-ink);
+  border-radius: 0;
+  padding: 14px 0 0;
+  background: none;
 }
 
 .public-foundations-toc h2 {
@@ -1283,7 +1300,7 @@
 .public-foundations-toc ol {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  gap: 8px;
+  gap: 0 24px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1296,27 +1313,30 @@
 .public-foundations-toc a {
   height: 100%;
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr);
-  gap: 2px 10px;
-  border: 1px solid var(--public-line);
-  border-radius: 4px;
-  padding: 12px;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 2px 12px;
+  border: 0;
+  border-bottom: 1px dashed color-mix(in srgb, var(--ll-ink) 35%, transparent);
+  border-radius: 0;
+  padding: 14px 0;
   color: var(--public-ink);
   text-decoration: none;
 }
 
-.public-foundations-toc a:hover {
-  border-color: var(--public-accent);
+.public-foundations-toc a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .public-foundations-toc a span {
   grid-row: span 2;
-  color: var(--public-accent);
-  font: 600 14px var(--ll-font-mono);
+  color: var(--ll-deep);
+  font: italic 400 30px/1 var(--ll-font-serif);
+  text-align: right;
 }
 
 .public-foundations-toc a strong {
-  font-size: 15px;
+  font: 500 19px/1.25 var(--ll-font-serif);
 }
 
 .public-foundations-toc a small {
@@ -1333,10 +1353,8 @@
 
 .public-foundation-number {
   margin: 0 0 6px;
-  color: var(--public-accent) !important;
-  font: 600 12px var(--ll-font-mono) !important;
-  
-  
+  color: var(--ll-deep) !important;
+  font: italic 400 16px/1.2 var(--ll-font-serif) !important;
 }
 
 .public-foundation-chapter h2 {

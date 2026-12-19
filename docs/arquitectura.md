@@ -18,10 +18,14 @@ progreso cuando el visitante lo decide.
   importa desde el servidor.
 - `engines/sql-engine/`: motor SQL en Rust compilado a WebAssembly con una ABI C
   (`alloc`/`dealloc`/`run`); el mismo binario se usa en navegador y servidor.
-- `app/visual/`: escenas three.js, shaders GLSL, grafos de lecciones y del
-  Playground y la alternativa SVG sin WebGL.
+- `app/visual/`: escenas WebGL, shaders GLSL, batimetría de la portada, grafos
+  de lecciones y del Playground y la alternativa SVG sin WebGL.
 - `app/styles/tokens.css`: tokens `--ll-*` de color, radio, sombra y
-  movimiento para los temas claro y oscuro.
+  movimiento para los temas claro y oscuro (incluidos `paper`, `ink`,
+  `contour`, `shallow` y `deep` de la carta).
+- `app/styles/carta.css`, `carta-components.css` y `carta-app.css`: capa base,
+  componentes (pliego, cartela, notas al margen, seleccionables) y aplicación
+  (barra lateral, temario y lección) de la identidad «Carta batimétrica».
 - `app/curriculum/`: contenido editorial versionado, bancos de preguntas,
   recursos comunitarios, guias de notebooks y glosario.
 - `db/` y `drizzle/`: esquema, cliente y migraciones.
@@ -152,9 +156,15 @@ Motor SQL (requiere el toolchain de `rust-toolchain.toml`):
 node scripts/build-sql-engine.mjs   # recompila public/wasm/lakehouse_sql.wasm
 ```
 
-Escenas 3D: los shaders viven en `app/visual/shaders/*.glsl` y Turbopack los
-importa como texto con `raw-loader` (`next.config.ts`). Cada escena se carga de
-forma diferida al entrar en pantalla, empieza en pausa con movimiento reducido y
+Escenas WebGL: los shaders viven en `app/visual/shaders/*.glsl` y Turbopack los
+importa como texto con `raw-loader` (`next.config.ts`). La portada dibuja la
+carta batimétrica con WebGL2 sin dependencias (`scenes/chart.ts`,
+`chart.frag.glsl`): el campo de profundidad sale de `bathymetry.ts`, que también
+genera las isóbatas y la derrota del SVG superpuesto, así que la carta se ve
+igual sin WebGL. Los grafos de lecciones y del Playground (`scenes/graph.ts`)
+usan three.js con cámara ortográfica y los shaders `mark` (símbolo de nodo) y
+`packet` (sondas que recorren las aristas). Cada escena se carga de forma
+diferida al entrar en pantalla, empieza en pausa con movimiento reducido y
 muestra un diagrama SVG equivalente si no hay WebGL2.
 
 `npm test` ejecuta build y las pruebas unitarias `tests/*.test.mjs`. Para
