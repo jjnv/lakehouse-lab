@@ -37,6 +37,9 @@ const subscribeReducedMotion = (callback: () => void) => {
 };
 const readReducedMotion = () => Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 
+/** Radio del símbolo de nodo respecto a su `size` (igual que en la escena WebGL). */
+const MARK_RADIUS = 0.62;
+
 /** Diagrama 2D equivalente, para navegadores sin WebGL. */
 export function GraphDiagram({ graph, hot, locale }: { graph: SceneGraph; hot: string | null; locale: Locale }) {
   const xs = graph.nodes.map((node) => node.x);
@@ -55,8 +58,9 @@ export function GraphDiagram({ graph, hot, locale }: { graph: SceneGraph; hot: s
       })}
       {graph.nodes.map((node) => (
         <g key={node.id} className={`is-${node.id === hot ? "hot" : node.tone}`}>
-          <circle cx={node.x} cy={-node.y} r={node.size} />
-          <text x={node.x} y={-node.y + node.size + 0.38} textAnchor="middle">{node.label[locale]}</text>
+          <circle cx={node.x} cy={-node.y} r={node.size * MARK_RADIUS} />
+          <circle className="is-pip" cx={node.x} cy={-node.y} r={node.size * MARK_RADIUS * 0.3} />
+          <text x={node.x} y={-node.y + node.size * MARK_RADIUS + 0.36} textAnchor="middle">{node.label[locale]}</text>
         </g>
       ))}
     </svg>

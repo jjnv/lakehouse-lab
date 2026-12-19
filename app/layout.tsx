@@ -10,6 +10,7 @@ import "./globals.css";
 import "./public.css";
 import "./styles/carta.css";
 import "./styles/carta-components.css";
+import "./styles/carta-app.css";
 
 const newsreader = Newsreader({ variable: "--font-newsreader", subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"] });
 const instrumentSans = Instrument_Sans({ variable: "--font-instrument", subsets: ["latin"] });

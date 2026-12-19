@@ -235,7 +235,7 @@ export default function CatalogWorkspace({
                 <div className="ent-module-row-main">
                   <span>{module.number}</span>
                   <div><small>{module.level}</small><h2>{module.title}</h2></div>
-                  <a className="ent-module-row-action" href={`/curso/${module.slug}`} aria-label={`${action}: ${module.title}`}>{action}<span aria-hidden="true"> →</span></a>
+                  <a className="ent-module-row-action" href={`/curso/${module.slug}`} aria-label={`${action}: ${module.title}`}>{action}</a>
                 </div>
                 {personalized && percent > 0 ? <div className="ent-progress" role="progressbar" aria-label={locale === "en" ? `Progress for ${module.title}` : `Progreso de ${module.title}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><i style={{ width: `${percent}%` }} /></div> : null}
                 <details className="ent-row-details"><summary>{ui.moduleSummary}</summary><p>{module.description}</p></details>
@@ -256,7 +256,7 @@ export default function CatalogWorkspace({
                 <h2>{resource.title}</h2>
               </div>
               <a className="ent-resource-row-action" href={primaryHref} target={opensExternal ? "_blank" : undefined} rel={opensExternal ? "noreferrer" : undefined}>
-                {resource.previewAvailable && internalHref ? text.viewNotebook : text.viewFile}<span aria-hidden="true"> {opensExternal ? "↗" : "→"}</span>
+                {resource.previewAvailable && internalHref ? text.viewNotebook : text.viewFile}{opensExternal ? <span aria-hidden="true"> ↗</span> : null}
               </a>
             </div>
             <details className="ent-row-details">

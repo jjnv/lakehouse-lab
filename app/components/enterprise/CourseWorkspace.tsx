@@ -750,6 +750,11 @@ export default function CourseWorkspace({
         {singleLessonMode && focusedLesson ? (
           <header className="ent-lesson-focus-header">
             <p className="ent-kicker">{locale === "en" ? `Lesson ${focusedLesson.index + 1} of ${module.lessons.length}` : `Lección ${focusedLesson.index + 1} de ${module.lessons.length}`}</p>
+            <ol className="ent-lesson-gauge" aria-hidden="true">
+              {module.lessons.map((item, position) => (
+                <li key={item.id} className={position === focusedLesson.index ? "is-current" : completedLessons.has(item.id) ? "is-done" : undefined} />
+              ))}
+            </ol>
             <h2>{focusedLesson.lesson.title}</h2>
             <p>{focusedLesson.lesson.summary}</p>
             <p className="ent-lesson-duration">{text.lessonBrief.duration(focusedLessonMinutes)}</p>

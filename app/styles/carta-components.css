@@ -61,7 +61,6 @@
 .public-glossary-card,
 .ent-resource-row,
 .ent-lesson,
-.ent-module-group,
 .ent-recall-card,
 .ent-editorial-meta,
 .ent-question-list fieldset,
@@ -76,7 +75,6 @@
 :root .pg-card:hover,
 .ent-resource-row:hover,
 .ent-lesson:hover,
-.ent-module-group:hover,
 .public-glossary-card:hover {
   border-color: var(--ll-ink);
   box-shadow: inset 0 0 0 3px var(--ll-paper), inset 0 0 0 4px var(--ll-deep);
