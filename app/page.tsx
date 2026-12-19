@@ -46,7 +46,7 @@ const homeText: Record<Locale, {
     level: "Nivel inicial",
     layersCaption: "Lo que vas a entender: las capas de un lakehouse",
     layers: [
-      { name: "Gobierno", body: "Catálogo, permisos y linaje", tone: "governance" },
+      { name: "Gobierno", body: "Catálogo, permisos y linaje: las líneas de la carta", tone: "governance" },
       { name: "Gold", body: "Métricas listas para negocio", tone: "gold" },
       { name: "Silver", body: "Datos limpios y validados", tone: "silver" },
       { name: "Bronze", body: "Ingesta en bruto, sin perder nada", tone: "bronze" },
@@ -82,7 +82,7 @@ const homeText: Record<Locale, {
     level: "Beginner level",
     layersCaption: "What you will understand: the layers of a lakehouse",
     layers: [
-      { name: "Governance", body: "Catalog, permissions and lineage", tone: "governance" },
+      { name: "Governance", body: "Catalog, permissions and lineage: the lines on the chart", tone: "governance" },
       { name: "Gold", body: "Business-ready metrics", tone: "gold" },
       { name: "Silver", body: "Clean, validated data", tone: "silver" },
       { name: "Bronze", body: "Raw ingestion, nothing lost", tone: "bronze" },
@@ -130,7 +130,7 @@ export default async function RootPage() {
   return (
     <PublicShell accountHref={accountHref} accountLabel={accountLabel} active="home" locale={locale}>
       <main id="public-main" className="carta-home" tabIndex={-1}>
-        <section className="carta-hero" aria-labelledby="home-heading">
+        <section className="carta-hero" aria-labelledby="home-heading" data-sonar-surface>
           <div className="carta-hero-copy">
             <p className="public-kicker">{text.kicker}</p>
             <h1 id="home-heading">{text.title}</h1>

@@ -26,6 +26,10 @@ progreso cuando el visitante lo decide.
 - `app/styles/carta.css`, `carta-components.css` y `carta-app.css`: capa base,
   componentes (pliego, cartela, notas al margen, seleccionables) y aplicación
   (barra lateral, temario y lección) de la identidad «Carta batimétrica».
+- `app/styles/carta-viva.css` (la última hoja del layout): formas redondeadas,
+  separadores ondulados y todo el movimiento (transiciones entre páginas,
+  revelados con `animation-timeline: view()`, microinteracciones). Todo el
+  movimiento vive dentro de `prefers-reduced-motion: no-preference`.
 - `app/curriculum/`: contenido editorial versionado, bancos de preguntas,
   recursos comunitarios, guias de notebooks y glosario.
 - `db/` y `drizzle/`: esquema, cliente y migraciones.
@@ -161,7 +165,17 @@ importa como texto con `raw-loader` (`next.config.ts`). La portada dibuja la
 carta batimétrica con WebGL2 sin dependencias (`scenes/chart.ts`,
 `chart.frag.glsl`): el campo de profundidad sale de `bathymetry.ts`, que también
 genera las isóbatas y la derrota del SVG superpuesto, así que la carta se ve
-igual sin WebGL. Los grafos de lecciones y del Playground (`scenes/graph.ts`)
+igual sin WebGL. `CHART_ZONES` tiñe el lago por capas (almacenamiento, bronze,
+silver, gold) en el shader y en el SVG (`chartZoneFills`), y la leyenda de la
+portada usa esos mismos tintes; el gobierno son las líneas de la carta. El
+puntero lanza pings de sonar sobre la portada (`data-sonar-surface`).
+
+Transiciones entre páginas: las del área de aplicación (`AppShell`, enlaces
+`<a>`) son View Transitions entre documentos (`@view-transition`). Las del sitio
+público usan un puente en `PublicShell`: Next 16.2 no llama a
+`startViewTransition` con `<ViewTransition>`, así que el clic abre la
+transición, navega con `router.push` y la cierra al montar la página nueva (o a
+los 2,5 s). Sin soporte o con movimiento reducido, la navegación es la normal. Los grafos de lecciones y del Playground (`scenes/graph.ts`)
 usan three.js con cámara ortográfica y los shaders `mark` (símbolo de nodo) y
 `packet` (sondas que recorren las aristas). Cada escena se carga de forma
 diferida al entrar en pantalla, empieza en pausa con movimiento reducido y

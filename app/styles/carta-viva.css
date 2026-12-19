@@ -1,0 +1,553 @@
+/*
+ * Carta viva: formas suaves y movimiento sobre la Carta. Se carga la última.
+ *
+ * Todo el movimiento vive dentro de (prefers-reduced-motion: no-preference). Lo que se mueve
+ * sin que el usuario actúe dura menos de 5 s o va ligado al scroll (WCAG 2.2.2); el pulso
+ * continuo de la carta tiene su botón de pausa en SceneStage.
+ */
+
+:root {
+  --viva-r-sheet: 28px;
+  --viva-r-card: 20px;
+  --viva-r-field: 14px;
+  --viva-pill: 999px;
+  --viva-ease: cubic-bezier(.22, 1, .36, 1);
+  --viva-spring: cubic-bezier(.34, 1.5, .64, 1);
+  --viva-pool: color-mix(in srgb, var(--ll-shallow) 62%, var(--ll-paper));
+  /* Una ondulación y un juego de isóbatas, como máscaras (se pintan con tokens). */
+  --viva-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='12' viewBox='0 0 64 12'%3E%3Cpath d='M0 6 C 10.7 0.5 21.3 0.5 32 6 S 53.3 11.5 64 6' fill='none' stroke='black' stroke-width='1.8'/%3E%3C/svg%3E");
+  --viva-isobaths: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='96' viewBox='0 0 360 96'%3E%3Cg fill='none' stroke='black' stroke-width='1'%3E%3Cpath d='M0 14 C 60 2 120 26 180 14 S 300 2 360 14'/%3E%3Cpath d='M0 36 C 60 22 120 50 180 36 S 300 22 360 36'/%3E%3Cpath d='M0 58 C 60 46 120 70 180 58 S 300 46 360 58'/%3E%3Cpath d='M0 80 C 60 70 120 90 180 80 S 300 70 360 80'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ───────────────────────── 1. Formas: nada en ángulo recto ───────────────────────── */
+
+.carta-hero { border-radius: var(--viva-r-sheet); }
+.carta-chart-cartouche { border-radius: var(--viva-r-card); }
+
+.public-primary,
+.public-header-action,
+.public-secondary,
+.ent-primary-action,
+.ent-secondary-action,
+.ent-shell .primary-button,
+.ent-shell .secondary-button,
+.ent-shell .ent-module-row-action,
+.ent-search-trigger,
+.sql-lab-primary {
+  border-radius: var(--viva-pill);
+}
+
+.ent-course-reader,
+.ent-section,
+.ent-preferences,
+.ent-empty {
+  border-radius: var(--viva-r-sheet);
+  background-image: none;
+}
+
+:root .pg-card,
+.public-glossary-card,
+.ent-resource-row,
+.ent-lesson,
+.ent-recall-card,
+.ent-editorial-meta,
+.ent-question-list fieldset,
+.public-foundation-check,
+:root .sql-lab-brief,
+.ent-focus-card,
+.ent-week-card {
+  border-radius: var(--viva-r-card);
+}
+
+:is(.ent-shell, .public-site) :is(input[type="search"], input[type="text"], input[type="email"], input[type="url"], input:not([type]), select),
+.ent-shell .ent-catalog-filters :is(input, select) {
+  border: 1.5px solid transparent;
+  border-radius: var(--viva-r-field);
+  padding-inline: 16px;
+}
+:is(.ent-shell, .public-site) :is(input[type="search"], input[type="text"], input[type="email"], input[type="url"], input:not([type]), select):focus,
+.ent-shell .ent-catalog-filters :is(input, select):focus {
+  border-color: var(--ll-ink);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ll-shallow) 80%, transparent);
+}
+:is(.ent-shell, .public-site) input[type="checkbox"] { border-radius: 6px; }
+
+/* Segmentados (idioma, tema) y «Más filtros»: píldoras. */
+.ll-language-switcher > div {
+  gap: 2px;
+  border-color: var(--carta-hair);
+  border-radius: var(--viva-pill);
+  padding: 3px;
+  background: var(--ll-paper);
+}
+.ll-language-switcher button,
+.ll-language-switcher button + button {
+  border: 0;
+  border-radius: var(--viva-pill);
+}
+.public-footer .ll-language-switcher > div::after,
+.ent-settings-disclosure .ll-language-switcher > div::after,
+.public-recommended-route .ll-language-switcher > div::after { display: none; }
+.ent-more-filters > summary { border-radius: var(--viva-pill); padding-inline: 16px; }
+.ent-more-filters > div { border-radius: var(--viva-r-card); }
+.public-home-layers i { border-radius: var(--viva-pill); }
+
+/* Pestañas: una píldora de agua que marca la activa. */
+.ent-catalog-switch {
+  gap: 4px;
+  border: 1px solid var(--carta-hair);
+  border-radius: var(--viva-pill);
+  padding: 4px;
+  background: var(--ll-paper);
+}
+.ent-catalog-switch a {
+  margin: 0;
+  border: 0;
+  border-radius: var(--viva-pill);
+  padding: 9px 18px;
+  white-space: nowrap;
+  text-align: center;
+}
+.ent-catalog-switch a.is-active {
+  background: var(--ll-ink);
+  color: var(--ll-paper);
+  box-shadow: none;
+}
+.ent-catalog-switch a.is-active span { color: color-mix(in srgb, var(--ll-paper) 78%, var(--ll-shallow)); }
+
+/* Filtros: un remanso redondeado en lugar de una raya. */
+.ent-shell .ent-catalog-filters {
+  border: 1px solid var(--carta-hair);
+  border-radius: var(--viva-r-card);
+  padding: 18px 20px;
+  background: color-mix(in srgb, var(--ll-shallow) 22%, var(--ll-paper));
+}
+
+/* Filetes de sección: ya no rayas rectas, sino una isóbata ondulada. */
+.ent-shell .ent-module-group {
+  position: relative;
+  border-top: 0;
+  padding-top: 12px;
+}
+.ent-shell .ent-module-group::before,
+.carta-phases > ol::before,
+.carta-steps ol::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 12px;
+  background: var(--ll-ink);
+  -webkit-mask: var(--viva-wave) 0 0 / 64px 12px repeat-x;
+  mask: var(--viva-wave) 0 0 / 64px 12px repeat-x;
+  pointer-events: none;
+}
+.carta-phases > ol,
+.carta-steps ol {
+  position: relative;
+  border-top: 0;
+  padding-top: 12px;
+}
+.carta-phases > ol > li { border-bottom-style: dashed; }
+.carta-phase-name::before { border-radius: 50%; }
+
+/* Filas del temario: al pasar, aparece un remanso redondeado detrás. El remanso sangra fuera
+   de la columna (margen negativo) para que números, títulos y botones sigan alineados con la
+   cabecera del grupo; el filete punteado se dibuja aparte, al ancho de la columna. */
+.ent-shell .ent-module-row {
+  --viva-bleed: 12px;
+  position: relative;
+  isolation: isolate;
+  margin-inline: calc(var(--viva-bleed) * -1);
+  padding-inline: var(--viva-bleed);
+  border-bottom: 0;
+}
+.ent-shell .ent-module-row::after {
+  content: "";
+  position: absolute;
+  right: var(--viva-bleed);
+  bottom: 0;
+  left: var(--viva-bleed);
+  border-bottom: 1px dashed color-mix(in srgb, var(--ll-ink) 28%, transparent);
+  pointer-events: none;
+}
+.ent-shell .ent-module-row:last-child::after { display: none; }
+@media (max-width: 560px) {
+  .ent-shell .ent-module-row { --viva-bleed: 8px; }
+}
+.ent-shell .ent-module-row::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 4px 0;
+  border-radius: var(--viva-r-card);
+  background: var(--viva-pool);
+  opacity: 0;
+  transform: scale(.97);
+}
+.ent-shell .ent-module-row:hover::before,
+.ent-shell .ent-module-row:focus-within::before {
+  opacity: 1;
+  transform: none;
+}
+
+/* La boya: marca del destino actual en la derrota del menú. */
+.ent-shell .ent-rail .ent-nav:not(.ent-nav-secondary) a[aria-current="page"] {
+  border-radius: var(--viva-pill);
+  background: linear-gradient(90deg, var(--viva-pool), transparent 92%);
+}
+.ent-shell .ent-rail .ent-nav:not(.ent-nav-secondary) a[aria-current="page"]::before { opacity: 0; }
+.ent-nav-buoy {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 10px;
+  width: 13px;
+  height: 13px;
+  margin-top: -6.5px;
+  border-radius: 50%;
+  background: var(--ll-ink);
+  box-shadow: 0 0 0 3px var(--ll-bg), 0 0 0 4.5px var(--ll-ink);
+  view-transition-name: carta-buoy;
+}
+
+/* ───────────────────────── 2. Movimiento ───────────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Entre documentos (enlaces normales del menú de la app). */
+  @view-transition { navigation: auto; }
+
+  .ent-rail { view-transition-name: carta-rail; }
+  .public-header { view-transition-name: carta-header; }
+
+  /* Lo que se va se hunde deprisa; lo nuevo sube desde el fondo. */
+  ::view-transition-old(root) {
+    animation: viva-sink .22s var(--viva-ease) both;
+  }
+  ::view-transition-new(root) {
+    animation: viva-surface .62s var(--viva-ease) .08s both;
+  }
+  ::view-transition-old(carta-rail),
+  ::view-transition-old(carta-header) { display: none; }
+  ::view-transition-new(carta-rail),
+  ::view-transition-new(carta-header) { animation: none; }
+  ::view-transition-group(carta-buoy) {
+    animation-duration: .55s;
+    animation-timing-function: var(--viva-spring);
+  }
+  ::view-transition-new(carta-buoy) { animation: viva-buoy-land .55s var(--viva-ease) both; }
+  ::view-transition-old(carta-buoy) { animation: none; opacity: 0; }
+
+
+  /* Transiciones de estado de los componentes. */
+  .public-primary, .public-header-action, .public-secondary,
+  .ent-primary-action, .ent-secondary-action,
+  .ent-shell .primary-button, .ent-shell .secondary-button,
+  .ent-shell .ent-module-row-action, .carta-quiet-link, .ent-search-trigger {
+    position: relative;
+    transition: transform .35s var(--viva-spring), background-color .25s var(--viva-ease), color .25s var(--viva-ease), box-shadow .35s var(--viva-ease);
+  }
+  .public-primary:hover, .public-header-action:hover, .ent-primary-action:hover,
+  .ent-shell .primary-button:hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 0 0 2px var(--ll-ink), inset 0 0 0 3px color-mix(in srgb, var(--ll-paper) 38%, var(--ll-ink)), 0 12px 24px -14px color-mix(in srgb, var(--ll-ink) 80%, transparent);
+  }
+  .ent-shell .ent-module-row-action:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px -14px color-mix(in srgb, var(--ll-ink) 70%, transparent);
+  }
+  /* Onda de sonar al pulsar. */
+  .public-primary::after, .public-header-action::after, .public-secondary::after,
+  .ent-primary-action::after, .ent-secondary-action::after,
+  .ent-shell .ent-module-row-action::after, .ent-search-trigger::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border: 2px solid var(--ll-ink);
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .public-primary:active::after, .public-header-action:active::after, .public-secondary:active::after,
+  .ent-primary-action:active::after, .ent-secondary-action:active::after,
+  .ent-shell .ent-module-row-action:active::after, .ent-search-trigger:active::after {
+    animation: viva-sonar .6s var(--viva-ease);
+  }
+  .public-primary:active, .ent-primary-action:active, .ent-shell .ent-module-row-action:active { transform: scale(.97); }
+
+  /* Fichas: el contorno se curva y la ficha flota un poco al pasar. */
+  :root .pg-card, .public-glossary-card, .ent-resource-row, .ent-lesson, .ent-focus-card {
+    transition: border-radius .5s var(--viva-spring), transform .45s var(--viva-spring), box-shadow .45s var(--viva-ease), border-color .25s;
+  }
+  :root .pg-card:hover, .public-glossary-card:hover, .ent-resource-row:hover, .ent-lesson:hover, .ent-focus-card:hover {
+    border-radius: 30px 14px 30px 14px;
+    transform: translateY(-3px);
+  }
+
+  /* Remanso de la fila y cifras de sonda que suben. */
+  .ent-shell .ent-module-row::before {
+    transition: opacity .3s var(--viva-ease), transform .45s var(--viva-spring);
+  }
+  .ent-shell .ent-module-row-main > span,
+  .carta-phases li ol em {
+    display: inline-block;
+    transition: transform .4s var(--viva-spring), color .25s;
+  }
+  .ent-shell .ent-module-row:hover .ent-module-row-main > span {
+    transform: translateY(-5px) scale(1.12);
+    color: var(--ll-ink);
+  }
+  .carta-phases li ol a:hover em {
+    transform: translateY(-4px) scale(1.2);
+    color: var(--ll-ink);
+  }
+  .carta-phases li ol a > span { transition: transform .35s var(--viva-ease); }
+  .carta-phases li ol a:hover > span { transform: translateX(4px); }
+  .carta-phase-name::before { transition: transform .5s var(--viva-spring); }
+  .carta-phases > ol > li:hover .carta-phase-name::before { transform: scale(1.35); }
+
+  /* Pestañas y campos. */
+  .ent-catalog-switch a { transition: background-color .3s var(--viva-ease), color .3s var(--viva-ease); }
+  :is(.ent-shell, .public-site) :is(input[type="search"], input[type="text"], select),
+  .ent-shell .ent-catalog-filters :is(input, select) {
+    transition: border-color .25s var(--viva-ease), box-shadow .35s var(--viva-ease);
+  }
+
+  /* Opciones: la marca se llena como un líquido. */
+  :is(.ent-shell, .public-site) input[type="radio"],
+  :is(.ent-shell, .public-site) input[type="checkbox"] {
+    transition: box-shadow .35s var(--viva-spring), background-color .2s, border-color .2s;
+  }
+  :is(.ent-shell, .public-site) input[type="radio"]:checked { animation: viva-fill .45s var(--viva-ease); }
+
+  /* ── Portada: la derrota se dibuja y los sondeos aparecen en orden ── */
+  .carta-chart-route-reveal {
+    animation: viva-draw 2.8s cubic-bezier(.45, .05, .25, 1) .35s both;
+  }
+  .carta-chart-soundings text {
+    animation: viva-sounding .5s var(--viva-spring) both;
+    animation-delay: calc(.45s + var(--i, 0) * 78ms);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .carta-chart-start circle.is-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: viva-sonar-ring 1.4s var(--viva-ease) .2s 2 both;
+  }
+  .carta-hero-copy > * { animation: viva-surface .8s var(--viva-ease) both; }
+  .carta-hero-copy > :nth-child(2) { animation-delay: .08s; }
+  .carta-hero-copy > :nth-child(3) { animation-delay: .16s; }
+  .carta-hero-copy > :nth-child(4) { animation-delay: .24s; }
+  .carta-hero-copy > :nth-child(n + 5) { animation-delay: .32s; }
+  .carta-chart-cartouche { animation: viva-surface .8s var(--viva-ease) .9s both; }
+  .public-home-layers li { animation: viva-surface .6s var(--viva-ease) both; }
+  .public-home-layers li:nth-child(1) { animation-delay: 1.05s; }
+  .public-home-layers li:nth-child(2) { animation-delay: 1.12s; }
+  .public-home-layers li:nth-child(3) { animation-delay: 1.19s; }
+  .public-home-layers li:nth-child(4) { animation-delay: 1.26s; }
+  .public-home-layers li:nth-child(5) { animation-delay: 1.33s; }
+}
+
+/* Revelados ligados al scroll: solo se mueven cuando el usuario se desplaza. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .carta-facts > div,
+    .carta-phases > header > *,
+    .carta-phases > ol > li,
+    .carta-steps li,
+    .ent-shell .ent-module-row {
+      animation: viva-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    .carta-phases li ol li {
+      animation: viva-rise-soft linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 90%;
+    }
+    /* Las isóbatas de las cabeceras derivan al desplazarse. */
+    .ent-topbar::before,
+    .carta-phases > header::before {
+      animation: viva-drift linear both;
+      animation-timeline: scroll(root);
+    }
+    .ent-shell .ent-module-group::before,
+    .carta-phases > ol::before,
+    .carta-steps ol::before {
+      animation: viva-wave-slide linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+/* Agua de fondo: isóbatas tenues detrás de las cabeceras. */
+.ent-topbar::before,
+.carta-phases > header::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--ll-contour);
+  opacity: .4;
+  -webkit-mask: var(--viva-isobaths) 0 50% / 360px 96px repeat-x;
+  mask: var(--viva-isobaths) 0 50% / 360px 96px repeat-x;
+  pointer-events: none;
+}
+.carta-phases > header {
+  position: relative;
+  isolation: isolate;
+  padding-block: 18px;
+}
+.carta-phases > header::before {
+  inset: -24px 0;
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  opacity: .45;
+}
+.ent-topbar { isolation: isolate; }
+
+/* ───────────────────────── 3. Encaje ───────────────────────── */
+
+/* En móvil la barra superior deja de ser sticky: sigue siendo la caja de sus isóbatas. */
+@media (max-width: 1100px) {
+  .ent-topbar { position: relative; }
+}
+
+/* Buscador de la barra: píldora con filete completo, no campo rayado. */
+.ent-search-trigger {
+  border: 1px solid var(--carta-hair);
+  padding-inline: 14px;
+}
+.ent-search-trigger:hover { border-color: var(--ll-ink); }
+.ent-search-trigger kbd { border-radius: 6px; }
+
+/* Idioma y tema caben en una fila del menú lateral (y si no, bajan a la siguiente). */
+.ent-shell-language {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ent-shell-language .ll-language-switcher button {
+  min-width: 32px;
+  padding-inline: 6px;
+}
+
+/* El botón de pausa de la carta, lejos de la esquina curva. */
+.carta-chart-sheet .ll-scene-toggle {
+  top: 18px;
+  right: 18px;
+}
+
+/* Playground y SQL Lab: los mismos segmentados y rótulos redondeados que el resto. */
+:root .pg-kind-tabs {
+  width: fit-content;
+  max-width: 100%;
+  gap: 2px;
+  border: 1px solid var(--carta-hair);
+  border-radius: 22px;
+  padding: 3px;
+  background: var(--ll-paper);
+}
+:root .pg-kind-tabs button {
+  min-height: 36px;
+  margin: 0;
+  border: 0;
+  border-radius: var(--viva-pill);
+}
+/* Los cuatro niveles caben en una fila desde 360 px; por debajo, bajan de línea. */
+:root .pg-levels { gap: 4px; }
+:root .pg-levels a {
+  min-height: 36px;
+  margin: 0;
+  border-radius: var(--viva-pill);
+  padding: 2px clamp(9px, 2.6vw, 14px);
+}
+
+/* Botones «Menú» (cabecera móvil y modo lectura): píldora como el resto de mandos. */
+.ent-mobile-header .ent-menu-button,
+.ent-shell .ent-shell-secondary-menu > summary {
+  border-radius: var(--viva-pill);
+  padding-inline: 14px;
+}
+
+/* Escenas 3D de lección y plataforma: el marco sigue el radio de las cartelas. */
+:root .ll-scene-stage { border-radius: var(--viva-r-card); }
+:root .ll-scene-stage .ll-scene-toggle { right: 14px; bottom: 14px; }
+:root .pg-sev,
+:root .pg-badge,
+:root .pg-new { border-radius: var(--viva-pill); }
+
+/* SQL Lab: paneles, editor y retos con el mismo radio que las cartelas. */
+:root .sql-lab-challenges,
+:root .sql-lab-editor-block,
+:root .sql-lab-results,
+:root .sql-lab-schema { border-radius: var(--viva-r-card); }
+:root .sql-lab-challenges a { border-radius: var(--viva-r-field); }
+:root .sql-lab-challenges a[aria-current="page"] { box-shadow: none; }
+:root .sql-editor { border-radius: var(--viva-r-field); }
+:root .sql-table-scroll,
+:root .sql-lab-schema details { border-radius: 12px; }
+:root .sql-lab-brief code,
+:root .sql-lab-columns code { border-radius: 8px; }
+
+@keyframes viva-sink {
+  to { opacity: 0; transform: translateY(10px) scale(.992); filter: blur(2px); }
+}
+@keyframes viva-surface {
+  from { opacity: 0; transform: translateY(26px); filter: blur(5px); }
+}
+@keyframes viva-rise {
+  from { opacity: 0; transform: translateY(34px) scale(.985); }
+}
+@keyframes viva-rise-soft {
+  from { opacity: 0; transform: translateY(14px); }
+}
+@keyframes viva-sonar {
+  0% { opacity: .7; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.35, 1.6); }
+}
+@keyframes viva-sonar-ring {
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(3.2); }
+}
+@keyframes viva-buoy-land {
+  0% { transform: scale(.4); }
+  60% { transform: scale(1.25); }
+}
+@keyframes viva-fill {
+  0% { background: var(--ll-paper); box-shadow: 0 0 0 0 var(--ll-paper), 0 0 0 0 var(--ll-contour); }
+  60% { box-shadow: 0 0 0 6px var(--ll-paper), 0 0 0 7px var(--ll-contour); }
+}
+@keyframes viva-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes viva-sounding {
+  from { opacity: 0; transform: translateY(6px) scale(.4); }
+}
+@keyframes viva-drift {
+  to { -webkit-mask-position: -720px 50%; mask-position: -720px 50%; }
+}
+@keyframes viva-wave-slide {
+  from { -webkit-mask-position: 0 0; mask-position: 0 0; }
+  to { -webkit-mask-position: 128px 0; mask-position: 128px 0; }
+}
+
+/* La máscara de la derrota: dibujada del todo si no hay animación. */
+.carta-chart-route-reveal {
+  fill: none;
+  stroke: white;
+  stroke-width: 18;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+@media (forced-colors: active) {
+  .ent-shell .ent-module-group::before,
+  .carta-phases > ol::before,
+  .carta-steps ol::before { background: CanvasText; }
+  .ent-topbar::before,
+  .carta-phases > header::before { display: none; }
+  .ent-nav-buoy { background: Highlight; box-shadow: none; forced-color-adjust: none; }
+}

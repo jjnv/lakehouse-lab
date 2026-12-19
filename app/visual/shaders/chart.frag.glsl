@@ -1,5 +1,6 @@
 #version 300 es
-// Carta batimétrica: bandas de profundidad, isóbatas nítidas con fwidth y un pulso de sonda.
+// Carta batimétrica: zonas de profundidad teñidas con el color de cada capa del lakehouse,
+// isóbatas nítidas con fwidth y pulsos de sonda (automático y del cursor).
 // El campo replica depthAt() de app/visual/bathymetry.ts; las constantes llegan como uniforms.
 precision highp float;
 
@@ -14,14 +15,20 @@ uniform float u_scale;       // normaliza la profundidad máxima
 uniform float u_bands;
 uniform float u_shore;
 uniform float u_tide;        // fase de la ondulación (radianes)
-uniform float u_ping;        // 0..1 edad del pulso; < 0 lo oculta
-uniform vec2 u_origin;       // origen del pulso, en unidades de carta
+uniform vec4 u_pings[4];     // x, y, edad 0..1 (< 0 apagado), radio máximo, en unidades de carta
+uniform vec4 u_zoneBands;    // banda inicial de almacenamiento, bronze, silver y gold
+uniform vec4 u_zoneTints;    // fuerza del tinte de cada capa sobre el papel
+uniform float u_zoneStep;    // intensificación por banda dentro de una capa
+uniform float u_majorEvery;  // cada cuántas curvas una va en tinta
 uniform float u_dpr;
 uniform vec3 u_paper;
 uniform vec3 u_shallow;
 uniform vec3 u_deep;
 uniform vec3 u_contour;
 uniform vec3 u_ink;
+uniform vec3 u_bronze;
+uniform vec3 u_silver;
+uniform vec3 u_gold;
 
 out vec4 fragColor;
 
@@ -49,27 +56,41 @@ void main() {
   float band = floor(level);
   float wet = step(u_shore, depth);
 
+  // Cada capa del lakehouse es una zona de profundidad; dentro de ella el tinte crece con la banda.
   vec3 color = u_paper;
-  if (depth >= 2.0 * u_shore) {
-    float t = clamp((band / u_bands - 0.1) / 0.8, 0.0, 1.0);
-    color = mix(u_shallow, u_deep, t * 0.55);
+  if (band >= u_zoneBands.x) {
+    vec3 tone = u_shallow;
+    vec2 zone = vec2(u_zoneBands.x, u_zoneTints.x);
+    if (band >= u_zoneBands.w) { tone = u_gold; zone = vec2(u_zoneBands.w, u_zoneTints.w); }
+    else if (band >= u_zoneBands.z) { tone = u_silver; zone = vec2(u_zoneBands.z, u_zoneTints.z); }
+    else if (band >= u_zoneBands.y) { tone = u_bronze; zone = vec2(u_zoneBands.y, u_zoneTints.y); }
+    color = mix(u_paper, tone, clamp(zone.y + (band - zone.x) * u_zoneStep, 0.0, 1.0));
   }
 
   // Isóbatas de ancho constante en pantalla: distancia a la curva más cercana medida en píxeles.
   float nearest = floor(level + 0.5);
   float distancePx = abs(level - nearest) / max(fwidth(level), 1e-5);
-  bool major = mod(nearest, 4.0) < 0.5;
+  bool major = mod(nearest, u_majorEvery) < 0.5;
   float halfWidth = (major ? 0.75 : 0.5) * u_dpr;
   float line = 1.0 - smoothstep(halfWidth - 0.5, halfWidth + 0.5, distancePx);
   color = mix(color, major ? mix(u_contour, u_ink, 0.72) : u_contour, line * wet * step(0.5, nearest));
 
-  // Pulso de sonda desde «Empieza aquí»: un anillo fino que se desvanece.
-  if (u_ping >= 0.0) {
-    float radius = u_ping * 300.0;
-    float ringPx = abs(distance(p, u_origin) - radius) * scale;
-    float ring = 1.0 - smoothstep(0.4 * u_dpr, 1.2 * u_dpr, ringPx);
-    float fade = (1.0 - u_ping) * (1.0 - u_ping);
-    color = mix(color, u_ink, ring * fade * 0.35 * wet);
+  // Pulsos de sonda: el automático desde «Empieza aquí» y los que deja el cursor.
+  for (int i = 0; i < 4; i++) {
+    vec4 pulse = u_pings[i];
+    if (pulse.z < 0.0) continue;
+    float radius = pulse.z * pulse.w;
+    float d = distance(p, pulse.xy);
+    float ringPx = abs(d - radius) * scale;
+    float ring = 1.0 - smoothstep(0.5 * u_dpr, 1.6 * u_dpr, ringPx);
+    // Eco interior más tenue, como el segundo retorno del sonar.
+    float echoPx = abs(d - radius * 0.62) * scale;
+    float echo = 1.0 - smoothstep(0.4 * u_dpr, 1.2 * u_dpr, echoPx);
+    float fade = (1.0 - pulse.z) * (1.0 - pulse.z);
+    // El agua se oscurece un poco dentro del anillo: la onda «remueve» el fondo.
+    float inside = (1.0 - smoothstep(radius * 0.7, radius, d)) * 0.08 * fade;
+    color = mix(color, u_deep, inside * wet);
+    color = mix(color, u_ink, (ring * 0.58 + echo * 0.22) * fade * max(wet, 0.4));
   }
 
   fragColor = vec4(color, 1.0);

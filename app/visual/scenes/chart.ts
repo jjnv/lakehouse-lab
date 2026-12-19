@@ -9,9 +9,12 @@ import {
   CHART_COAST,
   CHART_DEPTH_SCALE,
   CHART_HEIGHT,
+  CHART_MAJOR_EVERY,
   CHART_RIPPLE,
   CHART_SHORE,
   CHART_WIDTH,
+  CHART_ZONE_STEP,
+  CHART_ZONES,
   soundingRoute,
 } from "../bathymetry";
 import type { SceneFactory, ScenePalette } from "../runtime";
@@ -20,7 +23,13 @@ import chartVertex from "../shaders/chart.vert.glsl";
 
 const PING_SECONDS = 9;
 const TIDE_SPEED = 0.12;
-const COLOR_UNIFORMS = ["paper", "shallow", "deep", "contour", "ink"] as const;
+/** Pulsos del cursor: vida, separación mínima entre dos y radio (al pasar y al pulsar). */
+const POINTER_PING_SECONDS = 2.4;
+const POINTER_PING_GAP = 0.42;
+const POINTER_PING_RADIUS = { move: 140, press: 380 } as const;
+const COLOR_UNIFORMS = ["paper", "shallow", "deep", "contour", "ink", "bronze", "silver", "gold"] as const;
+
+type Ping = { x: number; y: number; born: number; life: number; radius: number };
 
 function compile(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader {
   const shader = gl.createShader(type);
@@ -78,12 +87,17 @@ export const createChartScene: SceneFactory = (canvas, options) => {
   gl.uniform1f(uniform("u_scale"), CHART_DEPTH_SCALE);
   gl.uniform1f(uniform("u_bands"), CHART_BANDS);
   gl.uniform1f(uniform("u_shore"), CHART_SHORE);
+  gl.uniform4fv(uniform("u_zoneBands"), CHART_ZONES.map((zone) => zone.band));
+  gl.uniform4fv(uniform("u_zoneTints"), CHART_ZONES.map((zone) => zone.tint));
+  gl.uniform1f(uniform("u_zoneStep"), CHART_ZONE_STEP);
+  gl.uniform1f(uniform("u_majorEvery"), CHART_MAJOR_EVERY);
   const [origin] = soundingRoute(1);
-  gl.uniform2f(uniform("u_origin"), origin.x, origin.y);
 
   const resolution = uniform("u_resolution");
   const tide = uniform("u_tide");
-  const ping = uniform("u_ping");
+  const pingsUniform = uniform("u_pings");
+  const pings: Ping[] = [];
+  const pingData = new Float32Array(16);
   const dpr = uniform("u_dpr");
 
   const applyPalette = (palette: ScenePalette) => {
@@ -99,9 +113,43 @@ export const createChartScene: SceneFactory = (canvas, options) => {
 
   const draw = () => {
     gl.uniform1f(tide, elapsed * TIDE_SPEED);
-    gl.uniform1f(ping, animating ? (elapsed % PING_SECONDS) / PING_SECONDS : -1);
+    pingData.fill(-1);
+    if (animating) {
+      pingData.set([origin.x, origin.y, (elapsed % PING_SECONDS) / PING_SECONDS, 300], 0);
+      for (let index = pings.length - 1; index >= 0; index -= 1) {
+        if (elapsed - pings[index].born > pings[index].life) pings.splice(index, 1);
+      }
+      pings.slice(-3).forEach((pulse, slot) => {
+        pingData.set([pulse.x, pulse.y, (elapsed - pulse.born) / pulse.life, pulse.radius], (slot + 1) * 4);
+      });
+    }
+    gl.uniform4fv(pingsUniform, pingData);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
+
+  // Sonar del cursor: la superficie es el contenedor marcado con data-sonar-surface (la portada
+  // entera, para que también responda bajo el texto) o, si no hay, el propio lienzo.
+  const toChart = (event: PointerEvent) => {
+    const box = canvas.getBoundingClientRect();
+    const scale = Math.min(box.width / CHART_WIDTH, box.height / CHART_HEIGHT);
+    const offsetX = (box.width - CHART_WIDTH * scale) * CHART_ANCHOR.x;
+    const offsetY = (box.height - CHART_HEIGHT * scale) * CHART_ANCHOR.y;
+    return { x: (event.clientX - box.left - offsetX) / scale, y: (event.clientY - box.top - offsetY) / scale };
+  };
+  let lastPointerPing = -Infinity;
+  const surface: HTMLElement = canvas.closest<HTMLElement>("[data-sonar-surface]") ?? canvas;
+  const onMove = (event: PointerEvent) => {
+    if (!animating || event.pointerType === "touch" || elapsed - lastPointerPing < POINTER_PING_GAP) return;
+    lastPointerPing = elapsed;
+    pings.push({ ...toChart(event), born: elapsed, life: POINTER_PING_SECONDS, radius: POINTER_PING_RADIUS.move });
+  };
+  const onDown = (event: PointerEvent) => {
+    if (!animating) return;
+    lastPointerPing = elapsed;
+    pings.push({ ...toChart(event), born: elapsed, life: POINTER_PING_SECONDS * 1.4, radius: POINTER_PING_RADIUS.press });
+  };
+  surface.addEventListener("pointermove", onMove);
+  surface.addEventListener("pointerdown", onDown);
 
   const loop = (now: number) => {
     elapsed += Math.min(0.1, (now - last) / 1000);
@@ -138,6 +186,8 @@ export const createChartScene: SceneFactory = (canvas, options) => {
       draw();
     },
     dispose() {
+      surface.removeEventListener("pointermove", onMove);
+      surface.removeEventListener("pointerdown", onDown);
       cancelAnimationFrame(frame);
       animating = false;
       gl.deleteBuffer(buffer);

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import LanguageSwitcher from "../LanguageSwitcher";
@@ -42,6 +43,16 @@ function PublicNavigationLinks({ locale, active, onNavigate }: { locale: Locale;
   );
 }
 
+// Transición de vista en la navegación cliente de las páginas públicas. Next 16.2 no la dispara
+// por sí solo, así que el clic en un enlace interno envuelve router.push en startViewTransition;
+// la captura se suelta cuando esta cabecera se desmonta o vuelve a montarse (o a los 2,5 s).
+// Sin soporte o con movimiento reducido, el enlace navega como siempre.
+let releaseTransition: (() => void) | null = null;
+const release = () => {
+  releaseTransition?.();
+  releaseTransition = null;
+};
+
 export default function PublicShell({
   children,
   accountHref = "/inicio",
@@ -49,6 +60,26 @@ export default function PublicShell({
   locale = "es",
   active,
 }: PublicShellProps) {
+  const router = useRouter();
+  useLayoutEffect(() => {
+    release();
+    return release;
+  }, []);
+  const navigateWithTransition = (event: MouseEvent<HTMLDivElement>) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const anchor = (event.target as HTMLElement).closest("a");
+    if (!anchor || anchor.target || anchor.hasAttribute("download") || !anchor.href) return;
+    const url = new URL(anchor.href, window.location.href);
+    if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return;
+    if (typeof document.startViewTransition !== "function" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    event.preventDefault();
+    closeMenu();
+    document.startViewTransition(() => new Promise<void>((resolve) => {
+      releaseTransition = resolve;
+      window.setTimeout(resolve, 2500);
+      router.push(url.pathname + url.search + url.hash);
+    }));
+  };
   const text = publicShellText[locale];
   const effectiveAccountLabel = accountLabel ?? text.accountDefault;
   const [mobileNavigation, setMobileNavigation] = useState(false);
@@ -86,7 +117,7 @@ export default function PublicShell({
   };
 
   return (
-    <div className="public-site">
+    <div className="public-site" onClickCapture={navigateWithTransition}>
       <a className="public-skip" href="#public-main">{text.skip}</a>
       <header className="public-header">
         <Link className="public-brand" href="/" aria-label={`${PROJECT_NAME}, ${locale === "en" ? "go to homepage" : "ir a la portada"}`}>

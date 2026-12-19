@@ -15,8 +15,28 @@ export const CHART_HEIGHT = 520;
  */
 export const CHART_ANCHOR = { x: 0.5, y: 0.5 } as const;
 export const CHART_ASPECT = "xMidYMid meet";
-/** Número de bandas de profundidad; cada cuarta curva va en tinta. */
+/** Número de bandas de profundidad. */
 export const CHART_BANDS = 13;
+
+/** Cada tercera curva va en tinta: son los límites entre capas. */
+export const CHART_MAJOR_EVERY = 3;
+
+export type ChartZoneTone = "storage" | "bronze" | "silver" | "gold";
+
+/**
+ * Capas del lakehouse como zonas de profundidad, de la orilla al fondo: banda en la que empieza
+ * cada una y fuerza del tinte de su color sobre el papel. Lo leen el shader, el SVG de respaldo
+ * y la leyenda, así que el color de cada capa es el mismo en los tres.
+ */
+export const CHART_ZONES: readonly { tone: ChartZoneTone; band: number; tint: number }[] = [
+  { tone: "storage", band: 1, tint: 0.85 },
+  { tone: "bronze", band: 3, tint: 0.3 },
+  { tone: "silver", band: 6, tint: 0.32 },
+  { tone: "gold", band: 9, tint: 0.36 },
+];
+
+/** Cuánto se intensifica el tinte en cada banda dentro de una misma zona. */
+export const CHART_ZONE_STEP = 0.07;
 /** Por debajo de esta profundidad se considera tierra (papel sin curvas). */
 export const CHART_SHORE = 0.06;
 
@@ -127,89 +147,121 @@ function round(value: number): number {
 
 export type Isoline = { level: number; major: boolean; d: string };
 
+type Sample = (i: number, j: number) => number;
+
 /**
- * Curvas de nivel por marching squares sobre una rejilla de `step` unidades.
- * Se usan como carta estática cuando no hay WebGL y como primera pintura.
+ * Marching squares de un nivel sobre las celdas [i0, i1) × [j0, j1) de una rejilla de `step`
+ * unidades. Devuelve el atributo `d` con las curvas encadenadas (cerradas con Z si lo son).
  */
-export function chartIsolines(step = 10): Isoline[] {
+function traceLevel(level: number, at: Sample, i0: number, i1: number, j0: number, j1: number, step: number): string {
+  // Cada segmento une dos aristas de celda, identificadas por clave para encadenarlos sin ambigüedad.
+  const point = new Map<string, ChartPoint>();
+  const links = new Map<string, string[]>();
+  const edgePoint = (key: string, ax: number, ay: number, av: number, bx: number, by: number, bv: number) => {
+    if (!point.has(key)) {
+      const t = (level - av) / (bv - av);
+      point.set(key, { x: round((ax + (bx - ax) * t) * step), y: round((ay + (by - ay) * t) * step) });
+    }
+    return key;
+  };
+  const link = (a: string, b: string) => {
+    links.set(a, [...(links.get(a) ?? []), b]);
+    links.set(b, [...(links.get(b) ?? []), a]);
+  };
+
+  for (let j = j0; j < j1; j += 1) {
+    for (let i = i0; i < i1; i += 1) {
+      const tl = at(i, j);
+      const tr = at(i + 1, j);
+      const br = at(i + 1, j + 1);
+      const bl = at(i, j + 1);
+      const code = (tl >= level ? 8 : 0) | (tr >= level ? 4 : 0) | (br >= level ? 2 : 0) | (bl >= level ? 1 : 0);
+      if (code === 0 || code === 15) continue;
+      const top = () => edgePoint(`h${i},${j}`, i, j, tl, i + 1, j, tr);
+      const bottom = () => edgePoint(`h${i},${j + 1}`, i, j + 1, bl, i + 1, j + 1, br);
+      const left = () => edgePoint(`v${i},${j}`, i, j, tl, i, j + 1, bl);
+      const right = () => edgePoint(`v${i + 1},${j}`, i + 1, j, tr, i + 1, j + 1, br);
+      const centre = (tl + tr + br + bl) / 4 >= level;
+      switch (code) {
+        case 1: case 14: link(left(), bottom()); break;
+        case 2: case 13: link(bottom(), right()); break;
+        case 3: case 12: link(left(), right()); break;
+        case 4: case 11: link(top(), right()); break;
+        case 6: case 9: link(top(), bottom()); break;
+        case 7: case 8: link(left(), top()); break;
+        case 5:
+          if (centre) { link(left(), top()); link(bottom(), right()); } else { link(left(), bottom()); link(top(), right()); }
+          break;
+        case 10:
+          if (centre) { link(left(), bottom()); link(top(), right()); } else { link(left(), top()); link(bottom(), right()); }
+          break;
+      }
+    }
+  }
+
+  const visited = new Set<string>();
+  const commands: string[] = [];
+  const walk = (startKey: string) => {
+    const chain = [startKey];
+    visited.add(startKey);
+    let current = startKey;
+    for (;;) {
+      const next = (links.get(current) ?? []).find((candidate) => !visited.has(candidate));
+      if (!next) break;
+      visited.add(next);
+      chain.push(next);
+      current = next;
+    }
+    const closed = chain.length > 2 && (links.get(current) ?? []).includes(startKey);
+    const coordinates = chain.map((key) => point.get(key)!).map(({ x, y }) => `${x} ${y}`);
+    commands.push(`M${coordinates[0]}L${coordinates.slice(1).join(" ")}${closed ? "Z" : ""}`);
+  };
+  // Primero las curvas abiertas (empiezan en un extremo), después los anillos cerrados.
+  for (const [key, neighbours] of links) if (neighbours.length === 1 && !visited.has(key)) walk(key);
+  for (const key of links.keys()) if (!visited.has(key)) walk(key);
+  return commands.join("");
+}
+
+/** Profundidad muestreada en los nodos de la rejilla, con un nodo de margen a cada lado. */
+function depthGrid(step: number) {
   const columns = Math.ceil(CHART_WIDTH / step);
   const rows = Math.ceil(CHART_HEIGHT / step);
   const field: number[] = [];
   for (let j = 0; j <= rows; j += 1) {
     for (let i = 0; i <= columns; i += 1) field.push(depthAt(Math.min(CHART_WIDTH, i * step), Math.min(CHART_HEIGHT, j * step)));
   }
-  const at = (i: number, j: number) => field[j * (columns + 1) + i];
-  const isolines: Isoline[] = [];
+  const at: Sample = (i, j) => field[j * (columns + 1) + i];
+  // Fuera de la carta todo es tierra: así cada zona queda cerrada y se puede rellenar.
+  const padded: Sample = (i, j) => (i < 0 || j < 0 || i > columns || j > rows ? 0 : at(i, j));
+  return { columns, rows, at, padded };
+}
 
+/**
+ * Curvas de nivel por marching squares sobre una rejilla de `step` unidades.
+ * Se usan como carta estática cuando no hay WebGL y como primera pintura.
+ */
+export function chartIsolines(step = 10): Isoline[] {
+  const { columns, rows, at } = depthGrid(step);
+  const isolines: Isoline[] = [];
   for (let band = 1; band < CHART_BANDS; band += 1) {
     const level = band / CHART_BANDS;
     if (level < CHART_SHORE) continue;
-    // Cada segmento une dos aristas de celda, identificadas por clave para encadenarlos sin ambigüedad.
-    const point = new Map<string, ChartPoint>();
-    const links = new Map<string, string[]>();
-    const edgePoint = (key: string, ax: number, ay: number, av: number, bx: number, by: number, bv: number) => {
-      if (!point.has(key)) {
-        const t = (level - av) / (bv - av);
-        point.set(key, { x: round((ax + (bx - ax) * t) * step), y: round((ay + (by - ay) * t) * step) });
-      }
-      return key;
-    };
-    const link = (a: string, b: string) => {
-      links.set(a, [...(links.get(a) ?? []), b]);
-      links.set(b, [...(links.get(b) ?? []), a]);
-    };
-
-    for (let j = 0; j < rows; j += 1) {
-      for (let i = 0; i < columns; i += 1) {
-        const tl = at(i, j);
-        const tr = at(i + 1, j);
-        const br = at(i + 1, j + 1);
-        const bl = at(i, j + 1);
-        const code = (tl >= level ? 8 : 0) | (tr >= level ? 4 : 0) | (br >= level ? 2 : 0) | (bl >= level ? 1 : 0);
-        if (code === 0 || code === 15) continue;
-        const top = () => edgePoint(`h${i},${j}`, i, j, tl, i + 1, j, tr);
-        const bottom = () => edgePoint(`h${i},${j + 1}`, i, j + 1, bl, i + 1, j + 1, br);
-        const left = () => edgePoint(`v${i},${j}`, i, j, tl, i, j + 1, bl);
-        const right = () => edgePoint(`v${i + 1},${j}`, i + 1, j, tr, i + 1, j + 1, br);
-        const centre = (tl + tr + br + bl) / 4 >= level;
-        switch (code) {
-          case 1: case 14: link(left(), bottom()); break;
-          case 2: case 13: link(bottom(), right()); break;
-          case 3: case 12: link(left(), right()); break;
-          case 4: case 11: link(top(), right()); break;
-          case 6: case 9: link(top(), bottom()); break;
-          case 7: case 8: link(left(), top()); break;
-          case 5:
-            if (centre) { link(left(), top()); link(bottom(), right()); } else { link(left(), bottom()); link(top(), right()); }
-            break;
-          case 10:
-            if (centre) { link(left(), bottom()); link(top(), right()); } else { link(left(), top()); link(bottom(), right()); }
-            break;
-        }
-      }
-    }
-
-    const visited = new Set<string>();
-    const commands: string[] = [];
-    const walk = (startKey: string) => {
-      const chain = [startKey];
-      visited.add(startKey);
-      let current = startKey;
-      for (;;) {
-        const next = (links.get(current) ?? []).find((candidate) => !visited.has(candidate));
-        if (!next) break;
-        visited.add(next);
-        chain.push(next);
-        current = next;
-      }
-      const closed = chain.length > 2 && (links.get(current) ?? []).includes(startKey);
-      const coordinates = chain.map((key) => point.get(key)!).map(({ x, y }) => `${x} ${y}`);
-      commands.push(`M${coordinates[0]}L${coordinates.slice(1).join(" ")}${closed ? "Z" : ""}`);
-    };
-    // Primero las curvas abiertas (empiezan en un extremo), después los anillos cerrados.
-    for (const [key, neighbours] of links) if (neighbours.length === 1 && !visited.has(key)) walk(key);
-    for (const key of links.keys()) if (!visited.has(key)) walk(key);
-    if (commands.length) isolines.push({ level, major: band % 4 === 0, d: commands.join("") });
+    const d = traceLevel(level, at, 0, columns, 0, rows, step);
+    if (d) isolines.push({ level, major: band % CHART_MAJOR_EVERY === 0, d });
   }
   return isolines;
+}
+
+export type ChartZoneFill = { tone: ChartZoneTone; d: string };
+
+/**
+ * Contorno de cada capa (todo lo que es al menos tan profundo como su primera banda), cerrado
+ * para rellenarlo con `fill-rule: evenodd`. Pintadas en orden, la más profunda queda encima.
+ */
+export function chartZoneFills(step = 10): ChartZoneFill[] {
+  const { columns, rows, padded } = depthGrid(step);
+  return CHART_ZONES.map((zone) => ({
+    tone: zone.tone,
+    d: traceLevel(zone.band / CHART_BANDS, padded, -1, columns + 1, -1, rows + 1, step),
+  })).filter((zone) => zone.d);
 }

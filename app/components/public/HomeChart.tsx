@@ -1,6 +1,18 @@
+import type { CSSProperties } from "react";
 import type { Locale } from "../../i18n/config";
 import SceneStage from "../../visual/SceneStage";
-import { CHART_ASPECT, CHART_HEIGHT, CHART_WIDTH, chartIsolines, routePath, soundingRoute, type Isoline } from "../../visual/bathymetry";
+import {
+  CHART_ASPECT,
+  CHART_HEIGHT,
+  CHART_WIDTH,
+  CHART_ZONES,
+  chartIsolines,
+  chartZoneFills,
+  routePath,
+  soundingRoute,
+  type ChartZoneFill,
+  type Isoline,
+} from "../../visual/bathymetry";
 
 type Layer = { name: string; body: string; tone: string };
 
@@ -19,9 +31,14 @@ const chartText: Record<Locale, { start: string; water: string; legend: string; 
   },
 };
 
-// Las curvas no dependen de la petición: se calculan una vez por proceso.
+// Las curvas y las zonas no dependen de la petición: se calculan una vez por proceso.
 let isolineCache: Isoline[] | null = null;
+let zoneCache: ChartZoneFill[] | null = null;
 const isolines = () => (isolineCache ??= chartIsolines(10));
+const zones = () => (zoneCache ??= chartZoneFills(10));
+
+/** El tinte de cada capa sale de CHART_ZONES: el shader, el SVG y la leyenda pintan el mismo color. */
+const zoneTints = Object.fromEntries(CHART_ZONES.map((zone) => [`--zone-${zone.tone}-tint`, `${Math.round(zone.tint * 100)}%`])) as CSSProperties;
 
 /**
  * Carta batimétrica de la portada. El SVG (ruta, sondeos y curvas de respaldo) se pinta en el
@@ -31,19 +48,32 @@ export default function HomeChart({ locale, layers, moduleCount }: { locale: Loc
   const text = chartText[locale];
   const route = soundingRoute(moduleCount);
   const [start] = route;
+  const routeD = routePath(route);
 
   return (
-    <figure className="carta-chart" aria-labelledby="carta-chart-legend" aria-describedby="carta-chart-description">
+    <figure className="carta-chart" style={zoneTints} aria-labelledby="carta-chart-legend" aria-describedby="carta-chart-description">
       <div className="carta-chart-sheet">
         <SceneStage scene={{ kind: "chart" }} locale={locale} className="carta-chart-stage" />
         <svg className="carta-chart-overlay" viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`} preserveAspectRatio={CHART_ASPECT} aria-hidden="true" focusable="false">
+          <defs>
+            <clipPath id="carta-chart-clip">
+              <rect width={CHART_WIDTH} height={CHART_HEIGHT} />
+            </clipPath>
+            {/* La máscara dibuja la derrota al cargar; sin animación queda entera. */}
+            <mask id="carta-route-reveal" maskUnits="userSpaceOnUse" x="0" y="0" width={CHART_WIDTH} height={CHART_HEIGHT}>
+              <path className="carta-chart-route-reveal" d={routeD} pathLength={1} />
+            </mask>
+          </defs>
           <g className="carta-chart-contours">
+            <g clipPath="url(#carta-chart-clip)">
+              {zones().map((zone) => <path key={zone.tone} d={zone.d} className={`carta-chart-zone is-${zone.tone}`} fillRule="evenodd" />)}
+            </g>
             {isolines().map((line) => <path key={line.level} d={line.d} className={line.major ? "is-major" : undefined} />)}
           </g>
-          <path className="carta-chart-route" d={routePath(route)} />
+          <path className="carta-chart-route" d={routeD} mask="url(#carta-route-reveal)" />
           <g className="carta-chart-soundings">
             {route.slice(1).map((point, index) => (
-              <text key={index} x={point.x} y={point.y}>{index + 2}</text>
+              <text key={index} x={point.x} y={point.y} style={{ "--i": index } as CSSProperties}>{index + 2}</text>
             ))}
           </g>
           <g className="carta-chart-start">

@@ -1796,6 +1796,20 @@
   stroke-width: 1.25;
 }
 
+/* Zonas de respaldo (sin WebGL): el mismo tinte por capa que el shader y la leyenda. */
+.carta-chart {
+  --zone-storage: color-mix(in srgb, var(--ll-shallow) var(--zone-storage-tint, 85%), var(--ll-paper));
+  --zone-bronze: color-mix(in srgb, var(--ll-bronze) var(--zone-bronze-tint, 30%), var(--ll-paper));
+  --zone-silver: color-mix(in srgb, var(--ll-silver) var(--zone-silver-tint, 32%), var(--ll-paper));
+  --zone-gold: color-mix(in srgb, var(--ll-gold) var(--zone-gold-tint, 36%), var(--ll-paper));
+}
+
+.carta-chart-contours path.carta-chart-zone { stroke: none; }
+.carta-chart-zone.is-storage { fill: var(--zone-storage); }
+.carta-chart-zone.is-bronze { fill: var(--zone-bronze); }
+.carta-chart-zone.is-silver { fill: var(--zone-silver); }
+.carta-chart-zone.is-gold { fill: var(--zone-gold); }
+
 .carta-chart-route {
   fill: none;
   stroke: var(--ll-ink);
@@ -1891,11 +1905,18 @@
   font-weight: 600;
 }
 
-.public-home-layers li[data-tone="governance"] { --layer: var(--ll-info); }
-.public-home-layers li[data-tone="gold"] { --layer: var(--ll-gold); }
-.public-home-layers li[data-tone="silver"] { --layer: var(--ll-silver); }
-.public-home-layers li[data-tone="bronze"] { --layer: var(--ll-bronze); }
-.public-home-layers li[data-tone="storage"] { --layer: var(--ll-shallow); }
+/* La leyenda usa los tintes del lago; el gobierno son las líneas de la carta. */
+.public-home-layers li[data-tone="gold"] { --layer: var(--zone-gold); }
+.public-home-layers li[data-tone="silver"] { --layer: var(--zone-silver); }
+.public-home-layers li[data-tone="bronze"] { --layer: var(--zone-bronze); }
+.public-home-layers li[data-tone="storage"] { --layer: var(--zone-storage); }
+.public-home-layers li[data-tone="governance"] i {
+  border: 0;
+  border-radius: 0;
+  background:
+    linear-gradient(var(--ll-ink), var(--ll-ink)) 0 1px / 100% 1.5px no-repeat,
+    linear-gradient(var(--ll-contour), var(--ll-contour)) 0 7px / 100% 1px no-repeat;
+}
 
 .carta-facts,
 .carta-phases,

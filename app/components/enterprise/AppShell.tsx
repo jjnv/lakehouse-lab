@@ -187,7 +187,7 @@ export default function AppShell({ active, title, children, variant, authenticat
           <p>{text.learning}</p>
           {navigation.map((item) => {
             const isCurrent = item.activeWhen.includes(active);
-            return <a key={item.href} href={item.href} aria-current={isCurrent ? "page" : undefined} onClick={() => closeDrawer(false)}>{item.label}</a>;
+            return <a key={item.href} href={item.href} aria-current={isCurrent ? "page" : undefined} onClick={() => closeDrawer(false)}>{isCurrent ? <i className="ent-nav-buoy" aria-hidden="true" /> : null}{item.label}</a>;
           })}
         </nav>
 

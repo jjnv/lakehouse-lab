@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import test, { after } from "node:test";
 import { loadModules } from "./playground/load.mjs";
 
-const STYLESHEETS = ["app/globals.css", "app/public.css", "app/playground/playground.css", "app/styles/carta.css", "app/styles/carta-components.css", "app/styles/carta-app.css"];
+const STYLESHEETS = ["app/globals.css", "app/public.css", "app/playground/playground.css", "app/styles/carta.css", "app/styles/carta-components.css", "app/styles/carta-app.css", "app/styles/carta-viva.css"];
 const { modules, cleanup } = await loadModules(["app/theme.ts"]);
 after(cleanup);
 
