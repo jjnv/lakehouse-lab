@@ -65,16 +65,12 @@
 .ll-scene-diagram .is-success circle { stroke: var(--ll-success); }
 .ll-scene-diagram .is-secondary circle { stroke: var(--ll-secondary); }
 
-.ll-hero-scene { margin: -4px -4px 14px; }
-.ll-hero-scene .ll-scene-stage { --ll-scene-height: 230px; border-color: transparent; background: transparent; }
-
 .ll-lesson-scene { margin: 4px 0 8px; }
 .ll-lesson-scene .ll-scene-stage { --ll-scene-height: 240px; }
 .ll-platform-scene .ll-scene-stage { --ll-scene-height: 320px; }
 
 @media (max-width: 600px) {
   .ll-scene-stage { --ll-scene-height: 210px; }
-  .ll-hero-scene .ll-scene-stage { --ll-scene-height: 190px; }
 }
 
 @media (forced-colors: active) {
@@ -82,5 +78,3 @@
   .ll-scene-stage { height: auto; }
 }
 
-/* Sin WebGL la portada ya explica las capas con la lista: no se deja un hueco vacío. */
-.ll-hero-scene .ll-scene-stage[data-scene-state="unsupported"] { display: none; }

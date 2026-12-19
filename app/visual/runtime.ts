@@ -1,4 +1,4 @@
-/** Contrato común de las escenas 3D. Sin three.js: se puede importar en cualquier parte. */
+/** Contrato común de las escenas WebGL. Sin three.js: se puede importar en cualquier parte. */
 export type Theme = "light" | "dark";
 
 export type ScenePalette = {
@@ -15,6 +15,11 @@ export type ScenePalette = {
   success: string;
   danger: string;
   secondary: string;
+  paper: string;
+  shallow: string;
+  deep: string;
+  contour: string;
+  ink: string;
 };
 
 export type SceneOptions = { reducedMotion: boolean; palette: ScenePalette; labels?: HTMLElement | null };
@@ -48,6 +53,11 @@ const PALETTE_TOKENS: Record<Exclude<keyof ScenePalette, "theme">, string> = {
   success: "--ll-success",
   danger: "--ll-danger",
   secondary: "--ll-secondary",
+  paper: "--ll-paper",
+  shallow: "--ll-shallow",
+  deep: "--ll-deep",
+  contour: "--ll-contour",
+  ink: "--ll-ink",
 };
 
 /** Lee la paleta de los tokens CSS para que la escena siga al tema activo. */

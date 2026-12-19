@@ -54,7 +54,13 @@ test("los shaders GLSL declaran su punto de entrada y las salidas obligatorias",
   for (const file of files) {
     const source = await readFile(new URL(file, directory), "utf8");
     assert.match(source, /void main\(\)/, file);
-    assert.match(source, file.includes(".vert.") ? /gl_Position\s*=/ : /gl_FragColor\s*=/, file);
+    if (file.includes(".vert.")) assert.match(source, /gl_Position\s*=/, file);
+    else if (/^#version 300 es/m.test(source)) {
+      // GLSL ES 3.00: la salida se declara con `out vec4` y debe asignarse.
+      const output = source.match(/^out\s+vec4\s+(\w+);/m)?.[1];
+      assert.ok(output, `${file}: falta la salida out vec4`);
+      assert.match(source, new RegExp(`\\b${output}\\s*=`), file);
+    } else assert.match(source, /gl_FragColor\s*=/, file);
     const opens = (source.match(/\{/g) ?? []).length;
     assert.equal(opens, (source.match(/\}/g) ?? []).length, `${file}: llaves desbalanceadas`);
   }

@@ -8,7 +8,7 @@ import { readScenePalette, supportsWebGL, type SceneController, type SceneFactor
 import "./scene.css";
 
 export type SceneDescriptor =
-  | { kind: "lakehouse" }
+  | { kind: "chart" }
   | { kind: "lesson"; preset: ScenePreset }
   | { kind: "platform"; hot: PlatformNode };
 
@@ -17,7 +17,7 @@ type StageState = "idle" | "loading" | "ready" | "unsupported";
 const TOGGLE_LABEL: Record<Locale, string> = { es: "Pausar animación", en: "Pause animation" };
 
 async function loadFactory(scene: SceneDescriptor, locale: Locale): Promise<SceneFactory> {
-  if (scene.kind === "lakehouse") return (await import("./scenes/lakehouse")).createLakehouseScene;
+  if (scene.kind === "chart") return (await import("./scenes/chart")).createChartScene;
   const { createGraphScene } = await import("./scenes/graph");
   return scene.kind === "lesson"
     ? createGraphScene(LESSON_GRAPHS[scene.preset], { locale })

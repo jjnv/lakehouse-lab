@@ -58,7 +58,7 @@ export default function PublicShell({
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const media = window.matchMedia("(max-width: 950px)");
+    const media = window.matchMedia("(max-width: 1080px)");
     const updateNavigationMode = () => {
       const isMobile = media.matches;
       setMobileNavigation(isMobile);
@@ -90,7 +90,7 @@ export default function PublicShell({
       <a className="public-skip" href="#public-main">{text.skip}</a>
       <header className="public-header">
         <Link className="public-brand" href="/" aria-label={`${PROJECT_NAME}, ${locale === "en" ? "go to homepage" : "ir a la portada"}`}>
-          <Image className="public-brand-logo public-brand-lockup" src="/logo-horizontal.svg" alt="" aria-hidden="true" width={169} height={40} />
+          <Image className="public-brand-logo" src="/logo-mark.svg" alt="" aria-hidden="true" width={32} height={32} priority />
           <span className="public-brand-copy"><strong>{PROJECT_NAME}</strong></span>
         </Link>
 
@@ -143,12 +143,14 @@ export default function PublicShell({
       </header>
       {children}
       <footer className="public-footer">
-        <div>
+        <div className="public-footer-colophon">
           <Link className="public-brand" href="/">
-            <Image className="public-brand-logo public-brand-lockup" src="/logo-horizontal.svg" alt="" aria-hidden="true" width={169} height={40} />
+            <Image className="public-brand-logo" src="/logo-mark.svg" alt="" aria-hidden="true" width={32} height={32} />
             <span className="public-brand-copy"><strong>{PROJECT_NAME}</strong><small>{text.projectIndependent}</small></span>
           </Link>
           <p>{text.footerDisclaimer}</p>
+        </div>
+        <div className="public-footer-settings">
           <LanguageSwitcher locale={locale} compact />
           <ThemeSwitcher locale={locale} />
         </div>
