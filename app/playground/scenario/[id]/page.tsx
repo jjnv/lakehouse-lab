@@ -37,7 +37,7 @@ export default async function PlaygroundScenarioPage({ params }: { params: Promi
   const hotLabel = PLATFORM_GRAPH.nodes.find((node) => node.id === hot)?.label[locale] ?? hot;
   return <AppShell active="playground" title={copy.title} variant={authenticated ? "workspace" : "explore"} authenticated={authenticated} brand={context.brand} userDisplayName={context.userDisplayName} locale={locale}>
     <div className="ent-page-stack pg-page">
-      <nav className="ent-breadcrumbs pg-breadcrumbs" aria-label={locale === "en" ? "Breadcrumbs" : "Migas de pan"}><a href="/playground">Playground</a> <span aria-hidden="true">/</span> <span aria-current="page">{copy.title}</span></nav>
+      <nav className="ent-breadcrumbs pg-breadcrumbs" aria-label={locale === "en" ? "Breadcrumbs" : "Migas de pan"}><a href="/playground">Playground</a> <span aria-current="page">{copy.title}</span></nav>
       <header className="pg-scenario-head">
         <p className="ent-kicker">{ui.categories[definition.category]} · {ui.difficulties[definition.difficulty]} · <span className="pg-badge">{ui.executionKinds[definition.executionKind]}</span></p>
         <p className="pg-lead">{copy.summary}</p>

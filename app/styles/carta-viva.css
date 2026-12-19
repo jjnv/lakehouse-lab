@@ -477,6 +477,19 @@
 :root .pg-badge,
 :root .pg-new { border-radius: var(--viva-pill); }
 
+/* Workspace de incidencias del Playground: cartelas, métricas y acciones con el mismo radio. */
+:root .pg-pager,
+:root .pg-panel,
+:root .pg-metadata { border-radius: var(--viva-r-card); }
+:root .pg-metrics li,
+:root .pg-hint,
+:root .pg-evidence-item,
+:root .pg-panel-switch,
+:root .pg-action { border-radius: var(--viva-r-field); }
+:root .pg-terminal { border-radius: 10px; }
+:root .pg-panel-switch button,
+:root .pg-timebar { border-radius: var(--viva-pill); }
+
 /* SQL Lab: paneles, editor y retos con el mismo radio que las cartelas. */
 :root .sql-lab-challenges,
 :root .sql-lab-editor-block,

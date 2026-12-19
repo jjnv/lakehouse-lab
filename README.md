@@ -4,9 +4,9 @@ Plataforma educativa open source en español para aprender ingeniería de datos 
 
 > Proyecto comunitario e independiente. No está afiliado, patrocinado ni avalado por Databricks.
 
-[Explorar el código](https://github.com/jjnv/lakehouse-lab) · [Arquitectura](docs/arquitectura.md) · [Contribuir](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Metodología](/metodologia) · [Glosario](/glosario) · [Reportar una incidencia](https://github.com/jjnv/lakehouse-lab/issues)
+[Explorar el código](https://github.com/jjnv/lakehouse-lab) · [Arquitectura](docs/arquitectura.md) · [Contribuir](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Metodología](https://lakehouse-lab.vercel.app/metodologia) · [Glosario](https://lakehouse-lab.vercel.app/glosario) · [Reportar una incidencia](https://github.com/jjnv/lakehouse-lab/issues)
 
-![Vista de presentación de Lakehouse Lab](public/og-public.png)
+![Lakehouse Lab: carta batimétrica con la ruta de 32 módulos y la leyenda de las capas del lakehouse](public/og-public.png)
 
 ## Qué incluye
 
@@ -24,11 +24,35 @@ Plataforma educativa open source en español para aprender ingeniería de datos 
 - Credenciales de finalización verificables públicamente y exportables en PDF.
 - Diseño adaptable y comprobaciones WCAG 2.2 AA.
 - **SQL Lab** (`/sql-lab`): nueve retos SQL sobre datasets medallion que se ejecutan en el navegador con un motor escrito en Rust y compilado a WebAssembly; la corrección se hace en el servidor con el mismo motor, sin enviar la solución al cliente.
+- **Data Engineering Playground** (`/playground`): simulador de incidencias de producción con motor determinista, catorce escenarios bilingües agrupados en nueve áreas, evaluación en diez dimensiones e informe post mortem. Ver [docs/playground.md](docs/playground.md).
+
+## Diseño
+
 - Identidad visual «Carta batimétrica»: la interfaz se dibuja como una carta náutica (isóbatas, derrotas punteadas, cifras de sonda en serif, cartelas de doble filete), con Newsreader, Instrument Sans y Geist Mono.
-- La portada es una carta batimétrica generada en GLSL (WebGL2) con la ruta de aprendizaje como derrota de sondeo; las lecciones clave y el mapa de cada incidencia del Playground usan grafos planos con three.js y shaders GLSL. Todas las escenas tienen pausa, respetan el movimiento reducido y ofrecen una alternativa SVG sin WebGL. El lago se tiñe por capas del lakehouse (almacenamiento, bronze, silver, gold) con los mismos colores de la leyenda, y el puntero lanza pings de sonar.
+- La portada es una carta batimétrica generada en GLSL (WebGL2) con la ruta de aprendizaje como derrota de sondeo. El lago se tiñe por capas del lakehouse (almacenamiento, bronze, silver y gold) con los mismos colores de la leyenda, y el puntero lanza pings de sonar.
+- Las lecciones clave y el mapa de cada incidencia del Playground usan grafos planos con three.js y shaders GLSL. Todas las escenas tienen pausa, respetan el movimiento reducido y ofrecen una alternativa SVG sin WebGL.
 - «Carta viva»: formas redondeadas, transiciones entre páginas, revelados al hacer scroll y microinteracciones (`app/styles/carta-viva.css`); con movimiento reducido solo quedan las formas, sin animación.
 - Tema claro y oscuro basado en tokens de diseño (`app/styles/tokens.css`), que sigue al sistema o a la elección guardada.
-- **Data Engineering Playground** (`/playground`): simulador de incidencias de producción con motor determinista, catorce escenarios bilingües agrupados en nueve áreas, evaluación en diez dimensiones e informe post mortem. Ver [docs/playground.md](docs/playground.md).
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/capturas/portada-claro.png" alt="Portada en tema claro: titular, carta batimétrica con la ruta de 32 módulos y leyenda de capas del lakehouse"><br><sub>Portada, tema claro</sub></td>
+    <td width="50%"><img src="docs/capturas/portada-oscuro.png" alt="Portada en tema oscuro con el lago teñido por capas"><br><sub>Portada, tema oscuro</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/capturas/temario.png" alt="Temario: barra lateral con la derrota de navegación, filtros y módulos numerados"><br><sub>Temario</sub></td>
+    <td><img src="docs/capturas/leccion.png" alt="Lección 1 del módulo 1 con el grafo del flujo medallion"><br><sub>Lección con escena three.js</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/capturas/playground.png" alt="Playground: incidencia de Auto Loader con mapa de la plataforma, métricas, acciones y evidencias"><br><sub>Playground: incidencia en curso (tema oscuro)</sub></td>
+    <td><img src="docs/capturas/sql-lab.png" alt="SQL Lab: reto, editor y resultado de la consulta ejecutada en el navegador"><br><sub>SQL Lab: consulta ejecutada con el motor WebAssembly</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/capturas/movil.png" width="300" alt="Portada en un móvil de 390 px"><br><sub>Móvil, 390 px</sub></td>
+  </tr>
+</table>
+
+Las capturas y la imagen social se regeneran con `node scripts/capturas.mjs <url>` sobre la aplicación arrancada (ver [docs/arquitectura.md](docs/arquitectura.md#desarrollo-local)).
 
 ## Arquitectura
 
@@ -75,6 +99,7 @@ npm run typecheck
 npm run build
 npm run test:unit
 npm run test:e2e
+npm run verify:community-previews
 (cd engines/sql-engine && cargo test)
 ```
 

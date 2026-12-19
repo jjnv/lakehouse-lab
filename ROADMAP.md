@@ -49,7 +49,7 @@ Detalle en [docs/playground.md](docs/playground.md).
       simulado, mensajes del canal y consola de acciones por pestañas.
 - [x] SQL Lab (`/sql-lab`): nueve retos SQL sobre datasets medallion con un
       motor en Rust/WebAssembly en el navegador y corrección en servidor.
-- [x] Mapa 3D de la plataforma en cada incidencia (three.js + GLSL).
+- [x] Mapa de la plataforma en cada incidencia (grafo plano con three.js + GLSL).
 - [ ] Fase 2: Streaming & CDC Lab, Delta Lake Lab y Spark Performance Lab.
 - [ ] Fase 3: Pipeline Builder, Architecture Design Studio, Governance Lab y
       FinOps Simulator.

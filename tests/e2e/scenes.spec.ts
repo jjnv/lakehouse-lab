@@ -38,7 +38,10 @@ test("la portada renderiza la carta batimétrica en GLSL sin errores de shader y
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
   await toggle.press("Enter");
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
-  await page.locator(".public-home-layers li[data-tone='gold']").hover();
+  // La leyenda entra con una animación escalonada; se pasa el puntero cuando ya está quieta.
+  const goldLayer = page.locator(".public-home-layers li[data-tone='gold']");
+  await goldLayer.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)));
+  await goldLayer.hover();
   await page.waitForTimeout(300);
   expect(errors).toEqual([]);
 });
