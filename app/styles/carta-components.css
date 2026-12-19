@@ -1,0 +1,711 @@
+/*
+ * Carta: componentes con carácter. Se carga después de carta.css.
+ *
+ * Cuatro familias, todas sacadas del oficio cartográfico:
+ *  1. Pliego  (hojas grandes): filete fino y marcas de registro en las esquinas.
+ *  2. Cartela (fichas y tarjetas): doble filete, como el recuadro del título de una carta.
+ *  3. Nota al margen (avisos y llamadas): sin caja; un filete vertical y un rótulo en cursiva.
+ *  4. Seleccionables: marca de sondeo (anillo que se rellena) para opciones y radios,
+ *     casilla de levantamiento para checkboxes, campos rayados, pestañas de índice
+ *     y selectores segmentados con barra de escala.
+ */
+
+:root {
+  --carta-rule: color-mix(in srgb, var(--ll-ink) 74%, var(--ll-bg));
+  --carta-hair: var(--ll-contour);
+  --carta-field: color-mix(in srgb, var(--ll-shallow) 38%, var(--ll-paper));
+  --carta-tick: 14px;
+}
+
+/* ───────────────────────── 1. Pliego ───────────────────────── */
+
+.ent-course-reader,
+.ent-section,
+.ent-preferences,
+.ent-preferences.is-onboarding,
+.ent-empty {
+  border: 1px solid var(--ll-border);
+  border-radius: 0;
+  background-color: var(--ll-paper);
+  background-image:
+    linear-gradient(var(--carta-rule), var(--carta-rule)),
+    linear-gradient(var(--carta-rule), var(--carta-rule)),
+    linear-gradient(var(--carta-rule), var(--carta-rule)),
+    linear-gradient(var(--carta-rule), var(--carta-rule)),
+    linear-gradient(var(--carta-rule), var(--carta-rule)),
+    linear-gradient(var(--carta-rule), var(--carta-rule)),
+    linear-gradient(var(--carta-rule), var(--carta-rule)),
+    linear-gradient(var(--carta-rule), var(--carta-rule));
+  background-repeat: no-repeat;
+  background-size:
+    var(--carta-tick) 2px, 2px var(--carta-tick),
+    var(--carta-tick) 2px, 2px var(--carta-tick),
+    var(--carta-tick) 2px, 2px var(--carta-tick),
+    var(--carta-tick) 2px, 2px var(--carta-tick);
+  background-position:
+    left top, left top,
+    right top, right top,
+    left bottom, left bottom,
+    right bottom, right bottom;
+  box-shadow: none;
+}
+
+.ent-preferences.is-onboarding {
+  border-color: var(--ll-border);
+  box-shadow: none;
+}
+
+/* ───────────────────────── 2. Cartela ───────────────────────── */
+
+:root .pg-card,
+.public-glossary-card,
+.ent-resource-row,
+.ent-lesson,
+.ent-module-group,
+.ent-recall-card,
+.ent-editorial-meta,
+.ent-question-list fieldset,
+.public-foundation-check,
+:root .sql-lab-brief {
+  border: 1px solid var(--carta-rule);
+  border-radius: 2px;
+  background: var(--ll-paper);
+  box-shadow: inset 0 0 0 3px var(--ll-paper), inset 0 0 0 4px var(--carta-hair);
+}
+
+:root .pg-card:hover,
+.ent-resource-row:hover,
+.ent-lesson:hover,
+.ent-module-group:hover,
+.public-glossary-card:hover {
+  border-color: var(--ll-ink);
+  box-shadow: inset 0 0 0 3px var(--ll-paper), inset 0 0 0 4px var(--ll-deep);
+}
+
+:root .pg-card.is-solved {
+  border-left-width: 1px;
+  box-shadow: inset 0 0 0 3px var(--ll-paper), inset 0 0 0 4px var(--ll-success);
+}
+
+.ent-editorial-meta dl > div {
+  border: 0;
+  border-top: 1px solid var(--ll-border);
+  border-radius: 0;
+  padding: 10px 0 0;
+  background: transparent;
+}
+
+/* ───────────────────────── 3. Notas al margen ───────────────────────── */
+
+.ent-shell .ent-callout,
+.public-foundation-callout,
+.ent-attestation {
+  margin: 22px 0;
+  border: 0;
+  border-left: 2px solid var(--carta-rule);
+  border-radius: 0;
+  padding: 2px 0 2px 22px;
+  background: transparent;
+}
+
+.ent-shell .ent-callout > strong,
+.public-foundation-callout strong,
+.ent-attestation legend {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ll-deep);
+  font: italic 500 18px/1.3 var(--ll-font-serif);
+}
+
+.ent-shell .ent-callout > p,
+.public-foundation-callout p,
+.ent-attestation > p {
+  color: var(--ll-text);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+/* Analogía: el filete punteado de la ruta. Modelo: doble filete. Examen: zona somera marcada. */
+.ent-shell .ent-callout.is-analogy,
+.public-foundation-callout.is-analogy {
+  border-left-style: dashed;
+  background: transparent;
+}
+
+.ent-shell .ent-callout.is-model {
+  border-left: 5px double var(--carta-rule);
+  background: transparent;
+}
+
+.ent-shell .ent-callout.is-exam,
+.public-foundation-callout.is-summary {
+  border-left: 3px solid var(--ll-ink);
+  padding: 14px 18px 14px 22px;
+  background: color-mix(in srgb, var(--ll-shallow) 55%, var(--ll-paper));
+}
+
+/* Avisos: «aviso a navegantes», entre filetes horizontales. */
+.ent-preview-notice,
+.ent-preview-notice.is-public,
+:root .pg-synthetic,
+:root .sql-lab-engine {
+  border: 0;
+  border-block: 1px solid var(--carta-rule);
+  border-radius: 0;
+  padding: 12px 0;
+  background: transparent;
+  color: var(--ll-text);
+  font-size: 15px;
+}
+
+.ent-preview-notice p,
+.ent-preview-notice.is-public p {
+  margin: 0;
+  color: var(--ll-text);
+  font-size: 15px;
+}
+
+.ent-preview-notice b {
+  color: var(--ll-deep);
+  font: italic 500 17px var(--ll-font-serif);
+}
+
+.ent-attestation label {
+  font-size: 15px;
+}
+
+/* ───────────────────────── 4. Seleccionables ───────────────────────── */
+
+/* Radio: marca de sondeo. Vacía, un anillo; marcada, punto de tinta con eco. */
+:is(.ent-shell, .public-site) input[type="radio"] {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  margin: 0;
+  border: 1.5px solid var(--carta-rule);
+  border-radius: 50%;
+  background: var(--ll-paper);
+  cursor: pointer;
+}
+
+:is(.ent-shell, .public-site) input[type="radio"]:checked {
+  border-color: var(--ll-ink);
+  background: radial-gradient(circle, var(--ll-ink) 0 4.5px, var(--ll-paper) 5px);
+  box-shadow: 0 0 0 3px var(--ll-paper), 0 0 0 4px var(--ll-contour);
+}
+
+/* Checkbox: casilla de levantamiento. Marcada, cuadro de tinta con margen de papel. */
+:is(.ent-shell, .public-site) input[type="checkbox"] {
+  appearance: none;
+  width: 20px !important;
+  height: 20px !important;
+  min-height: 0 !important;
+  flex: 0 0 auto;
+  margin: 0;
+  border: 1.5px solid var(--carta-rule);
+  border-radius: 2px;
+  padding: 0;
+  background: var(--ll-paper);
+  cursor: pointer;
+}
+
+:is(.ent-shell, .public-site) input[type="checkbox"]:checked {
+  border-color: var(--ll-ink);
+  background: var(--ll-ink);
+  box-shadow: inset 0 0 0 3px var(--ll-paper);
+}
+
+:is(.ent-shell, .public-site) input:is([type="radio"], [type="checkbox"]):disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+/* Opciones de test: la letra es la marca de sondeo; la fila es una línea de la hoja. */
+.ent-question-list fieldset > div:nth-of-type(1) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin-top: 14px;
+  border-top: 1px solid var(--ll-border);
+}
+
+.ent-question-list label {
+  min-height: 54px;
+  gap: 14px;
+  border: 0;
+  border-bottom: 1px solid var(--ll-border);
+  border-radius: 0;
+  padding: 10px 12px 10px 4px;
+  background: transparent;
+  color: var(--ll-text);
+  font-size: 15.5px;
+  line-height: 1.45;
+}
+
+.ent-question-list label:hover {
+  background: color-mix(in srgb, var(--ll-shallow) 40%, transparent);
+}
+
+.ent-question-list label > span {
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--carta-rule);
+  border-radius: 50%;
+  background: var(--ll-paper);
+  color: var(--ll-text-strong);
+  font: italic 500 16px/1 var(--ll-font-serif);
+}
+
+.ent-question-list label:has(input:focus-visible) {
+  outline: 2px solid var(--ll-focus);
+  outline-offset: -2px;
+}
+
+.ent-question-list label.is-selected,
+.ent-question-list label:has(input:checked) {
+  border-color: var(--ll-border);
+  background: color-mix(in srgb, var(--ll-shallow) 60%, transparent);
+  color: var(--ll-text-strong);
+}
+
+.ent-question-list label.is-selected > span,
+.ent-question-list label:has(input:checked) > span {
+  border-color: var(--ll-ink);
+  background: var(--ll-ink);
+  color: var(--ll-paper);
+  box-shadow: 0 0 0 3px var(--ll-paper), 0 0 0 4px var(--ll-ink);
+}
+
+.ent-question-list label.is-correct {
+  background: var(--ll-success-soft);
+}
+
+.ent-question-list label.is-correct > span {
+  border-color: var(--ll-success);
+  background: var(--ll-success);
+  color: var(--ll-paper);
+  box-shadow: 0 0 0 3px var(--ll-paper), 0 0 0 4px var(--ll-success);
+}
+
+.ent-question-list label.is-incorrect {
+  background: var(--ll-danger-soft);
+}
+
+.ent-question-list label.is-incorrect > span {
+  border-color: var(--ll-danger);
+  color: var(--ll-danger);
+  text-decoration: line-through;
+}
+
+.ent-question-list legend {
+  color: var(--ll-text-strong);
+  font: 500 19px/1.4 var(--ll-font-serif);
+}
+
+.ent-question-list legend span {
+  color: var(--ll-deep);
+  font: italic 500 17px var(--ll-font-serif);
+}
+
+/* Tarjetas de preferencia: cartela con marca de sondeo en la esquina. */
+.ent-preference-options label > span {
+  position: relative;
+  border: 1px solid var(--carta-rule);
+  border-radius: 2px;
+  padding: 18px 18px 18px 52px;
+  background: var(--ll-paper);
+  box-shadow: inset 0 0 0 3px var(--ll-paper), inset 0 0 0 4px var(--carta-hair);
+}
+
+.ent-preference-options label > span::before {
+  content: "";
+  position: absolute;
+  top: 20px;
+  left: 18px;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--carta-rule);
+  border-radius: 50%;
+  background: var(--ll-paper);
+}
+
+.ent-preference-options input:checked + span {
+  border-color: var(--ll-ink);
+  background: color-mix(in srgb, var(--ll-shallow) 55%, var(--ll-paper));
+  box-shadow: inset 0 0 0 3px var(--ll-paper), inset 0 0 0 4px var(--ll-ink);
+}
+
+.ent-preference-options input:checked + span::before {
+  border-color: var(--ll-ink);
+  background: radial-gradient(circle, var(--ll-ink) 0 4px, var(--ll-paper) 4.5px);
+  box-shadow: 0 0 0 3px var(--ll-paper), 0 0 0 4px var(--ll-contour);
+}
+
+.ent-preference-options label {
+  display: grid;
+}
+
+.ent-preference-options label > span {
+  height: 100%;
+}
+
+.ent-preference-options b {
+  font: 500 19px/1.25 var(--ll-font-serif);
+}
+
+.ent-preference-options small {
+  font-size: 14px;
+}
+
+/* Campos rayados: zona de agua somera con línea de costa abajo. */
+:is(.ent-shell, .public-site) :is(input[type="search"], input[type="text"], input[type="email"], input[type="url"], input:not([type]), select),
+.ent-catalog-filters :is(input, select) {
+  min-height: 46px;
+  border: 0;
+  border-bottom: 1.5px solid var(--ll-border-strong);
+  border-radius: 0;
+  background-color: var(--carta-field);
+  color: var(--ll-text-strong);
+  font-size: 15px;
+}
+
+:is(.ent-shell, .public-site) :is(input[type="search"], input[type="text"], input[type="email"], input[type="url"], input:not([type]), select):focus,
+.ent-catalog-filters :is(input, select):focus {
+  border-bottom-color: var(--ll-ink);
+  box-shadow: inset 0 -1.5px 0 var(--ll-ink);
+}
+
+:is(.ent-shell, .public-site) select,
+.ent-catalog-filters select {
+  appearance: none;
+  padding-right: 40px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%),
+    linear-gradient(var(--ll-border-strong), var(--ll-border-strong));
+  background-position:
+    calc(100% - 19px) 50%,
+    calc(100% - 14px) 50%,
+    calc(100% - 34px) 50%;
+  background-size: 5px 5px, 5px 5px, 1px 22px;
+  background-repeat: no-repeat;
+}
+
+.ent-catalog-filters {
+  border: 0;
+  border-top: 2px solid var(--ll-ink);
+  border-radius: 0;
+  padding: 16px 0 0;
+  background: transparent;
+}
+
+.ent-catalog-filters label > span {
+  color: var(--ll-deep);
+  font: italic 500 16px var(--ll-font-serif);
+}
+
+.ent-recall-card h4,
+.ent-recall-card .ent-recall-question {
+  margin: 0;
+  color: var(--ll-text-strong);
+  font: 500 21px/1.3 var(--ll-font-serif);
+}
+
+/* globals.css fija este tamaño con !important; aquí se recupera la escala de la carta. */
+.ent-shell .ent-recall-card .ent-recall-question {
+  font-size: 21px !important;
+}
+
+.ent-recall-card label {
+  color: var(--ll-deep);
+  font: italic 500 16px var(--ll-font-serif);
+}
+
+/* Cuaderno rayado para las respuestas de recuerdo activo. */
+.ent-recall-card textarea {
+  border: 0;
+  border-bottom: 1.5px solid var(--ll-border-strong);
+  border-radius: 0;
+  padding: 0 4px;
+  background-color: var(--ll-paper);
+  background-image: repeating-linear-gradient(transparent 0 29px, var(--ll-border) 29px 30px);
+  background-attachment: local;
+  color: var(--ll-text-strong);
+  font: 400 17px/30px var(--ll-font-serif);
+}
+
+.ent-recall-card textarea:focus {
+  border-bottom-color: var(--ll-ink);
+}
+
+/* Pestañas de índice: la activa es una solapa que corta el filete. */
+.ent-catalog-switch {
+  gap: 0;
+  border-bottom: 1px solid var(--carta-rule);
+}
+
+.ent-catalog-switch a {
+  position: relative;
+  margin-bottom: -1px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 2px 2px 0 0;
+  padding: 10px 20px 9px;
+  color: var(--ll-muted);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.ent-catalog-switch a:hover {
+  color: var(--ll-text-strong);
+}
+
+.ent-catalog-switch a.is-active {
+  border-color: var(--carta-rule);
+  background: var(--ll-paper);
+  color: var(--ll-text-strong);
+  box-shadow: inset 0 3px 0 var(--ll-ink);
+}
+
+.ent-catalog-switch a span {
+  padding: 0;
+  background: none;
+  color: var(--ll-deep);
+  font: italic 500 16px var(--ll-font-serif);
+}
+
+/* Segmentados: barra de escala, con su escala graduada debajo. */
+.ll-language-switcher > div {
+  position: relative;
+  border: 1px solid var(--carta-rule);
+  border-radius: 0;
+  overflow: visible;
+}
+
+.ll-language-switcher button {
+  border-left: 1px solid var(--carta-rule);
+  color: var(--ll-text);
+  font-weight: 500;
+}
+
+.ll-language-switcher button[aria-pressed="true"] {
+  background: var(--ll-ink);
+  color: var(--ll-paper);
+}
+
+.public-footer .ll-language-switcher > div,
+.ent-settings-disclosure .ll-language-switcher > div,
+.public-recommended-route .ll-language-switcher > div {
+  margin-bottom: 7px;
+}
+
+.public-footer .ll-language-switcher > div::after,
+.ent-settings-disclosure .ll-language-switcher > div::after,
+.public-recommended-route .ll-language-switcher > div::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  bottom: -7px;
+  left: -1px;
+  height: 4px;
+  border: 1px solid var(--carta-rule);
+  background: repeating-linear-gradient(90deg, var(--carta-rule) 0 10px, transparent 10px 20px);
+}
+
+/* Botones: el principal lleva un filete grabado; el secundario, filete simple. */
+.public-primary,
+.public-header-action,
+.ent-primary-action,
+.ent-shell .primary-button,
+.sql-lab-primary {
+  box-shadow: inset 0 0 0 2px var(--ll-ink), inset 0 0 0 3px color-mix(in srgb, var(--ll-paper) 38%, var(--ll-ink));
+}
+
+.public-secondary,
+.ent-secondary-action {
+  border-color: var(--carta-rule);
+  border-radius: 2px;
+}
+
+.public-secondary:hover,
+.ent-secondary-action:hover {
+  border-color: var(--ll-ink);
+  background: color-mix(in srgb, var(--ll-shallow) 50%, transparent);
+  color: var(--ll-text-strong);
+}
+
+/* Buscador: un campo rayado con la tecla como placa grabada. */
+.ent-search-trigger {
+  border: 0;
+  border-bottom: 1.5px solid var(--ll-border-strong);
+  border-radius: 0;
+  background: var(--carta-field);
+}
+
+.ent-search-trigger:hover {
+  border-bottom-color: var(--ll-ink);
+}
+
+.ent-search-trigger kbd {
+  border: 1px solid var(--carta-rule);
+  border-radius: 2px;
+  background: var(--ll-paper);
+  color: var(--ll-text);
+  font: 500 12px var(--ll-font-mono);
+}
+
+/* Desplegables: boya a la derecha; abierta, solo queda la línea. */
+.ent-module-group > summary,
+.public-foundation-check summary,
+.ent-editorial-meta > summary {
+  position: relative;
+  padding-right: 52px;
+}
+
+.ent-module-group > summary::after,
+.public-foundation-check summary::after,
+.ent-editorial-meta > summary::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 18px;
+  width: 20px;
+  height: 20px;
+  margin-top: -10px;
+  border: 1.5px solid var(--carta-rule);
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--ll-ink), var(--ll-ink)) center / 9px 1.5px no-repeat,
+    linear-gradient(var(--ll-ink), var(--ll-ink)) center / 1.5px 9px no-repeat;
+}
+
+.ent-module-group[open] > summary::after,
+.public-foundation-check[open] summary::after,
+.ent-editorial-meta[open] > summary::after {
+  background: linear-gradient(var(--ll-ink), var(--ll-ink)) center / 9px 1.5px no-repeat;
+}
+
+/* Filtros de nivel y tipo: barra de escala troceada; el activo, en tinta. */
+:root .pg-levels,
+:root .pg-kind-tabs {
+  gap: 0;
+}
+
+:root .pg-levels a,
+:root .pg-kind-tabs button {
+  min-height: 40px;
+  margin-left: -1px;
+  border: 1px solid var(--carta-rule);
+  border-radius: 0;
+  padding: 4px 16px;
+  background: var(--ll-paper);
+  color: var(--ll-text);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+:root .pg-levels a[aria-current="true"],
+:root .pg-kind-tabs button[aria-pressed="true"],
+:root .pg-kind-tabs button[aria-selected="true"] {
+  position: relative;
+  z-index: 1;
+  border-color: var(--ll-ink);
+  background: var(--ll-ink);
+  color: var(--ll-paper);
+}
+
+/* Severidad: banderín de carta (rombo y cifra), no píldora rellena. */
+:root .pg-sev {
+  gap: 6px;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  padding: 1px 7px 1px 6px;
+  background: transparent;
+  font: 600 12px/1.4 var(--ll-font-mono);
+}
+
+:root .pg-sev::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
+:root .pg-sev-1 { color: var(--ll-danger); }
+:root .pg-sev-2 { color: var(--ll-warning); }
+:root .pg-sev-3 { color: var(--ll-info); }
+
+:root .pg-badge,
+:root .pg-new {
+  border: 1px solid currentColor;
+  border-radius: 0;
+  padding: 0 6px;
+  background: transparent;
+  color: var(--ll-deep);
+  font: italic 500 14px var(--ll-font-serif);
+}
+
+/* Estados: rótulo de carta en cursiva con su marca, no píldora. */
+.ent-status {
+  gap: 6px;
+  align-items: center;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ll-muted);
+  font: italic 400 15px var(--ll-font-serif);
+}
+
+.ent-status::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.ent-status.is-complete {
+  background: transparent;
+  color: var(--ll-success);
+}
+
+.ent-status.is-complete::before {
+  background: currentColor;
+}
+
+/* Tablas: tabla de mareas, filete de tinta bajo la cabecera y cifras tabulares. */
+.ent-table-wrap,
+.public-foundation-table {
+  border: 0;
+  border-top: 2px solid var(--ll-ink);
+  border-radius: 0;
+  background: transparent;
+}
+
+.ent-table th,
+.public-foundation-table thead th {
+  border-bottom: 1px solid var(--carta-rule);
+  background: transparent;
+  color: var(--ll-deep);
+  font: italic 500 15px var(--ll-font-serif);
+}
+
+.ent-table td,
+.public-foundation-table td {
+  font-size: 14.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (forced-colors: active) {
+  .ent-course-reader,
+  .ent-section,
+  .ent-preferences,
+  .ent-empty {
+    background-image: none;
+  }
+
+  :is(.ent-shell, .public-site) input:is([type="radio"], [type="checkbox"]) {
+    appearance: auto;
+  }
+}
