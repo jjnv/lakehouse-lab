@@ -1,3 +1,4 @@
+/* carta: hoja depurada de rasgos de plantilla (scripts de rediseño) */
 /* SQL Lab: editor, retos y resultados. Solo tokens --ll-*; el editor es oscuro en ambos temas. */
 .sql-lab-page {
   --sql-keyword: #ff9e7a;
@@ -50,7 +51,7 @@
   color: var(--ll-text);
   text-decoration: none;
   font-size: 14px;
-  font-weight: 700;
+  font-weight:600;
   line-height: 1.3;
 }
 .sql-lab-challenges a small { color: var(--ll-muted); font-size: 12px; font-weight: 600; }
@@ -61,7 +62,7 @@
   box-shadow: inset 3px 0 var(--ll-accent-strong);
 }
 
-.sql-level { margin: 0; color: var(--ll-muted); font-size: 12px; font-weight: 850; letter-spacing: .06em; text-transform: uppercase; }
+.sql-level { margin: 0; color: var(--ll-muted); font-size: 12px; font-weight:600;   }
 .sql-level-foundation { color: var(--ll-success); }
 .sql-level-intermediate { color: var(--ll-warning); }
 .sql-level-advanced { color: var(--ll-danger); }
@@ -81,15 +82,15 @@
 .sql-lab-brief h3 { margin: 6px 0 8px; font-size: clamp(22px, 2.4vw, 28px); letter-spacing: -0.02em; }
 .sql-lab-brief h3:focus { outline: none; }
 .sql-lab-brief > p { margin: 0 0 12px; color: var(--ll-muted); }
-.sql-lab-meta { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; color: var(--ll-muted); font-size: 13px; font-weight: 700; }
+.sql-lab-meta { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; color: var(--ll-muted); font-size: 13px; font-weight:600; }
 .sql-lab-brief dl { margin: 0 0 8px; }
 .sql-lab-brief dl div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.sql-lab-brief dt { color: var(--ll-text); font-size: 13px; font-weight: 800; }
+.sql-lab-brief dt { color: var(--ll-text); font-size: 13px; font-weight:600; }
 .sql-lab-brief dd { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
 .sql-lab-brief code,
 .sql-lab-columns code {
   border: 1px solid var(--ll-border);
-  border-radius: 6px;
+  border-radius: 4px;
   padding: 1px 7px;
   background: var(--ll-surface-2);
   color: var(--ll-text);
@@ -97,12 +98,12 @@
 }
 .sql-lab-order { margin: 0 0 12px; color: var(--ll-muted); font-size: 13px; }
 .sql-lab-brief details { margin: 4px 0 10px; }
-.sql-lab-brief summary { min-height: 44px; display: flex; align-items: center; color: var(--ll-accent); font-weight: 800; cursor: pointer; }
+.sql-lab-brief summary { min-height: 44px; display: flex; align-items: center; color: var(--ll-accent); font-weight:600; cursor: pointer; }
 .sql-lab-brief ol { margin: 0; padding-left: 22px; color: var(--ll-muted); }
 .sql-lab-lesson { margin: 0; font-size: 14px; color: var(--ll-muted); }
-.sql-lab-lesson a { color: var(--ll-accent); font-weight: 800; }
+.sql-lab-lesson a { color: var(--ll-accent); font-weight:600; }
 
-.sql-lab-editor-block > label { display: block; font-weight: 850; }
+.sql-lab-editor-block > label { display: block; font-weight:600; }
 .sql-lab-help { margin: 2px 0 10px; color: var(--ll-muted); font-size: 13px; }
 
 .sql-editor {
@@ -159,7 +160,7 @@
   padding: 0 6px;
   background: transparent;
   color: var(--ll-muted);
-  font-weight: 750;
+  font-weight:600;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -175,7 +176,7 @@
   border-left-width: 4px;
   border-radius: var(--ll-radius-sm);
   padding: 10px 14px;
-  font-weight: 700;
+  font-weight:600;
 }
 .sql-lab-check.is-pass { border-color: var(--ll-success-line); border-left-color: var(--ll-success); background: var(--ll-success-soft); color: var(--ll-success); }
 .sql-lab-check.is-fail { border-color: var(--ll-warning-line); border-left-color: var(--ll-warning); background: var(--ll-warning-soft); color: var(--ll-warning); }
@@ -191,7 +192,7 @@
 .sql-table-scroll caption { padding: 8px 12px; color: var(--ll-muted); text-align: left; font-family: var(--ll-font-display); font-size: 12px; }
 .sql-table-scroll th,
 .sql-table-scroll td { border-bottom: 1px solid var(--ll-border); padding: 7px 12px; text-align: left; white-space: nowrap; }
-.sql-table-scroll th { position: sticky; top: 0; background: var(--ll-surface-2); color: var(--ll-text-strong); font-weight: 800; }
+.sql-table-scroll th { position: sticky; top: 0; background: var(--ll-surface-2); color: var(--ll-text-strong); font-weight:600; }
 .sql-table-scroll td { color: var(--ll-text); }
 .sql-table-scroll td.is-number { text-align: right; font-variant-numeric: tabular-nums; }
 .sql-table-scroll tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--ll-surface-2) 55%, transparent); }
@@ -199,8 +200,8 @@
 
 .sql-lab-schema > div { display: grid; gap: 10px; }
 .sql-lab-schema details { border: 1px solid var(--ll-border); border-radius: var(--ll-radius-sm); padding: 0 12px; background: var(--ll-surface-2); }
-.sql-lab-schema summary { min-height: 44px; display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 800; }
-.sql-lab-schema summary small { color: var(--ll-muted); font-weight: 700; }
+.sql-lab-schema summary { min-height: 44px; display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight:600; }
+.sql-lab-schema summary small { color: var(--ll-muted); font-weight:600; }
 .sql-lab-columns { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
 .sql-lab-schema .sql-table-scroll { margin-bottom: 12px; background: var(--ll-surface); }
 

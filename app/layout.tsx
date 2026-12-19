@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Instrument_Sans, Newsreader } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { PROJECT_DESCRIPTION, PROJECT_NAME, PROJECT_PUBLIC_URL, PROJECT_TAGLINE } from "./project-info";
 import { openGraphLocale } from "./i18n/config";
@@ -8,9 +8,10 @@ import { getRequestTheme } from "./theme-server";
 import "./styles/tokens.css";
 import "./globals.css";
 import "./public.css";
-import "./styles/refresh.css";
+import "./styles/carta.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const newsreader = Newsreader({ variable: "--font-newsreader", subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"] });
+const instrumentSans = Instrument_Sans({ variable: "--font-instrument", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -42,5 +43,5 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const [locale, theme] = await Promise.all([getRequestLocale(), getRequestTheme()]);
-  return <html lang={locale} data-theme={theme ?? undefined}><body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>{children}<Analytics /></body></html>;
+  return <html lang={locale} data-theme={theme ?? undefined}><body className={`${newsreader.variable} ${instrumentSans.variable} ${geistMono.variable} antialiased`}>{children}<Analytics /></body></html>;
 }

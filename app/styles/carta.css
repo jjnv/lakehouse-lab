@@ -1,0 +1,137 @@
+/*
+ * Carta batimétrica · capa de sistema.
+ * Se carga después de globals.css y public.css: tipografía, acciones, rótulos y
+ * superficies comunes. Solo tokens --ll-*; sin sombras decorativas ni mayúsculas.
+ */
+
+html { background: var(--ll-bg); }
+body {
+  background: var(--ll-bg);
+  color: var(--ll-text);
+  font-family: var(--ll-font-sans);
+  font-kerning: normal;
+  font-variant-numeric: proportional-nums;
+}
+::selection { background: var(--ll-accent-soft); color: var(--ll-text-strong); }
+
+/* Titulares: Newsreader con tamaño óptico, regular y apretado. */
+h1, h2, h3 {
+  font-family: var(--ll-font-serif);
+  font-weight: 500;
+  font-optical-sizing: auto;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+h1 { letter-spacing: -0.02em; }
+h4, h5, h6 { font-family: var(--ll-font-sans); font-weight: 600; letter-spacing: 0; }
+p, li { text-wrap: pretty; }
+code, kbd, pre, samp { font-family: var(--ll-font-mono); }
+
+a { text-underline-offset: 0.18em; text-decoration-thickness: from-font; }
+
+/* Rótulos: cursiva serif en «aguas profundas», como los nombres de agua en una carta. */
+.ent-kicker,
+.public-kicker,
+.ent-card-topline > span,
+.ent-section-heading > span,
+.ent-course-outcomes > span,
+.ent-lesson summary small,
+.ent-lab-spec span,
+.ent-recall-answer > span,
+.pg-kicker {
+  font-family: var(--ll-font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 16px;
+  letter-spacing: 0;
+  color: var(--ll-deep);
+}
+
+/* Acciones: tinta llena, rectas, sin brillo. */
+.public-primary,
+.public-header-action,
+.ent-primary-action,
+.ent-shell .primary-button,
+.sql-lab-primary {
+  border: 1px solid var(--ll-accent-strong);
+  border-radius: var(--ll-radius-md);
+  background: var(--ll-accent-strong);
+  background-image: none;
+  color: var(--ll-on-accent);
+  box-shadow: none;
+  font-family: var(--ll-font-sans);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.public-primary:hover,
+.public-header-action:hover,
+.ent-primary-action:hover,
+.ent-shell .primary-button:hover {
+  background: var(--ll-text);
+  border-color: var(--ll-text);
+  color: var(--ll-on-accent);
+  transform: none;
+  filter: none;
+}
+.public-secondary,
+.ent-secondary-action,
+.ent-shell .secondary-button {
+  border: 1px solid var(--ll-border-strong);
+  border-radius: var(--ll-radius-md);
+  background: transparent;
+  color: var(--ll-text-strong);
+  box-shadow: none;
+  font-weight: 600;
+}
+.public-secondary:hover,
+.ent-secondary-action:hover,
+.ent-shell .secondary-button:hover { border-color: var(--ll-text-strong); color: var(--ll-text-strong); background: var(--ll-surface); }
+
+/* Superficies: papel plano con filete; nada flota. */
+.ent-shell {
+  background: var(--ll-bg);
+  background-image: none;
+}
+.ent-section, .ent-empty, .ent-preferences, .ent-recovery-controls, .ent-editorial-meta,
+.ent-course-reader, .ent-lesson, .ent-lab-spec article, .ent-lab-steps li, .ent-learning-notes section,
+.ent-recall-card, .ent-recall-answer, .ent-notebook-external, .ent-save-state, .ent-focus-card,
+.ent-week-card, .ent-route-banner, .ent-credential-card, .ent-account-actions, .ent-phase,
+.ent-module-row, .ent-catalog-switch, .ent-catalog-filters, .ent-preview-filter {
+  box-shadow: none;
+}
+
+/* Formularios */
+input, select, textarea { font-family: var(--ll-font-sans); }
+
+/* Selectores de idioma y tema: segmentados, discretos. */
+.ll-language-switcher > div {
+  border: 1px solid var(--ll-border-strong);
+  border-radius: var(--ll-radius-md);
+  overflow: hidden;
+}
+.ll-language-switcher button {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ll-muted);
+  font-weight: 600;
+}
+.ll-language-switcher button + button { border-left: 1px solid var(--ll-border); }
+.ll-language-switcher button[aria-pressed="true"] { background: var(--ll-accent-strong); color: var(--ll-on-accent); }
+.ll-theme-switcher button { display: inline-grid; place-items: center; }
+.ll-theme-switcher.is-compact button { min-width: 40px; padding: 0 8px; }
+.ll-theme-switcher svg { display: block; }
+
+/* Foco visible en todo el sitio. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--ll-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}
+
+@media (forced-colors: active) {
+  .public-primary, .public-header-action, .ent-primary-action { border: 1px solid ButtonText; }
+}

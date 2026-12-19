@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import test, { after } from "node:test";
 import { loadModules } from "./playground/load.mjs";
 
-const STYLESHEETS = ["app/globals.css", "app/public.css", "app/playground/playground.css"];
+const STYLESHEETS = ["app/globals.css", "app/public.css", "app/playground/playground.css", "app/styles/carta.css"];
 const { modules, cleanup } = await loadModules(["app/theme.ts"]);
 after(cleanup);
 
@@ -48,7 +48,7 @@ test("las hojas de la aplicación no fijan colores fuera de los tokens", async (
 test("todos los tokens usados existen", async () => {
   const tokens = await readFile("app/styles/tokens.css", "utf8");
   const defined = new Set([...tokens.matchAll(/--ll-([a-z0-9-]+):/g)].map((match) => match[1]));
-  for (const file of [...STYLESHEETS, "app/styles/refresh.css"]) {
+  for (const file of STYLESHEETS) {
     const css = await readFile(file, "utf8");
     const used = new Set([...css.matchAll(/var\(--ll-([a-z0-9-]+)/g)].map((match) => match[1]));
     const missing = [...used].filter((name) => !defined.has(name));

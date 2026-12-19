@@ -1,3 +1,4 @@
+/* carta: hoja depurada de rasgos de plantilla (scripts de rediseño) */
 .public-site {
   --public-ink: var(--ll-text);
   --public-muted: var(--ll-muted);
@@ -34,10 +35,10 @@
   left: 16px;
   z-index: 100;
   padding: 12px 16px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--ll-surface-2);
   color: var(--ll-text-strong);
-  font-weight: 800;
+  font-weight:600;
 }
 
 .public-skip:focus {
@@ -105,7 +106,7 @@
   color: var(--public-muted);
   text-decoration: none;
   font-size: 13px;
-  font-weight: 750;
+  font-weight:600;
 }
 
 .public-header > nav a:hover,
@@ -126,11 +127,11 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  border-radius: 7px;
+  border-radius: 4px;
   padding: 0 16px;
   font: inherit;
   font-size: 13px;
-  font-weight: 800;
+  font-weight:600;
   line-height: 1.35;
   text-align: center;
   text-decoration: none;
@@ -175,7 +176,7 @@
   margin: auto;
   overflow: auto;
   border: 1px solid var(--ll-border-strong);
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 20px;
   background: var(--public-surface);
   color: var(--public-ink);
@@ -241,9 +242,9 @@
 .public-kicker {
   margin: 0 0 12px;
   color: var(--public-accent);
-  font: 800 12px var(--font-geist-mono), monospace;
-  text-transform: uppercase;
-  letter-spacing: .07em;
+  font: 600 12px var(--ll-font-mono);
+  
+  
 }
 
 .public-document-lead {
@@ -299,7 +300,7 @@
 
 .public-document a {
   color: var(--public-accent);
-  font-weight: 750;
+  font-weight:600;
   text-underline-offset: 3px;
 }
 
@@ -324,7 +325,7 @@
   margin: 5px 0 0;
   color: var(--public-ink);
   font-size: 13px;
-  font-weight: 800;
+  font-weight:600;
 }
 
 .public-phase-list {
@@ -346,7 +347,7 @@
 .public-phase-list li > span {
   padding-top: 4px;
   color: var(--public-accent);
-  font: 800 13px var(--font-geist-mono), monospace;
+  font: 600 13px var(--ll-font-mono);
 }
 
 .public-phase-list h2 {
@@ -386,9 +387,9 @@
 .public-cert-grid article > span,
 .public-changelog article > span {
   color: var(--public-accent);
-  font: 800 11px var(--font-geist-mono), monospace;
-  text-transform: uppercase;
-  letter-spacing: .05em;
+  font: 600 11px var(--ll-font-mono);
+  
+  
 }
 
 .public-route-grid h2 {
@@ -470,18 +471,18 @@
 
 .public-recovery-form label {
   font-size: 14px;
-  font-weight: 800;
+  font-weight:600;
 }
 
 .public-recovery-form input {
   width: 100%;
   min-height: 48px;
   border: 1px solid var(--ll-border-strong);
-  border-radius: 7px;
+  border-radius: 4px;
   padding: 0 13px;
   background: var(--public-surface);
   color: var(--public-ink);
-  font: 16px var(--font-geist-mono), monospace;
+  font: 16px var(--ll-font-mono);
 }
 
 .public-recovery-form input::placeholder {
@@ -502,7 +503,7 @@
 
 .public-form-error {
   color: var(--ll-accent) !important;
-  font-weight: 750;
+  font-weight:600;
 }
 
 .public-glossary-main {
@@ -535,7 +536,7 @@
 
 .public-glossary-total b {
   color: var(--public-accent);
-  font: 800 22px var(--font-geist-mono), monospace;
+  font: 600 22px var(--ll-font-mono);
 }
 
 .public-glossary-intro {
@@ -548,7 +549,7 @@
 
 .public-glossary-intro > section {
   border: 1px solid var(--public-line);
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 20px;
   background: var(--public-surface);
 }
@@ -575,7 +576,7 @@
 .public-glossary-howto a,
 .public-glossary-start a {
   color: var(--public-accent);
-  font-weight: 750;
+  font-weight:600;
 }
 
 .public-glossary-start p {
@@ -608,7 +609,7 @@
   border-radius: 50%;
   background: var(--ll-surface-2);
   color: var(--public-accent);
-  font: 800 12px var(--font-geist-mono), monospace;
+  font: 600 12px var(--ll-font-mono);
 }
 
 .public-glossary-start li span {
@@ -624,7 +625,7 @@
   display: grid;
   gap: 12px;
   border: 1px solid var(--public-line);
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 16px;
   background: var(--public-surface);
 }
@@ -638,16 +639,16 @@
 .public-glossary-filters legend {
   color: var(--public-muted);
   font-size: 12px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-weight:600;
+  
+  
 }
 
 .public-glossary-search input {
   width: 100%;
   min-height: 48px;
   border: 1px solid var(--ll-border-strong);
-  border-radius: 8px;
+  border-radius: 4px;
   padding: 0 14px;
   background: var(--public-surface);
   color: var(--public-ink);
@@ -689,7 +690,7 @@
   color: var(--public-ink);
   font: inherit;
   font-size: 13px;
-  font-weight: 700;
+  font-weight:600;
   cursor: pointer;
 }
 
@@ -739,9 +740,9 @@
   display: inline-grid;
   place-items: center;
   border: 1px solid var(--ll-border-strong);
-  border-radius: 6px;
+  border-radius: 4px;
   color: var(--public-ink);
-  font-weight: 800;
+  font-weight:600;
   text-decoration: none;
 }
 
@@ -763,7 +764,7 @@
 .public-glossary-index h3 {
   margin: 0 0 10px;
   color: var(--public-accent);
-  font: 800 22px var(--font-geist-mono), monospace;
+  font: 500 22px var(--ll-font-mono);
 }
 
 .public-glossary-grid {
@@ -778,7 +779,7 @@
   flex-direction: column;
   gap: 10px;
   border: 1px solid var(--public-line);
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 18px;
   background: var(--public-surface);
 }
@@ -808,9 +809,9 @@
   background: var(--ll-surface-2);
   color: var(--public-muted);
   font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  font-weight:600;
+  
+  
 }
 
 .public-glossary-badges .public-glossary-level.is-fundamentos {
@@ -840,7 +841,7 @@
   display: inline-grid;
   place-items: center;
   border: 1px solid var(--ll-border-strong);
-  border-radius: 6px;
+  border-radius: 4px;
   color: var(--public-accent);
   text-decoration: none;
 }
@@ -863,7 +864,7 @@
   padding: 1px 5px;
   background: var(--ll-sunken);
   color: var(--ll-accent);
-  font: 0.92em var(--font-geist-mono), monospace;
+  font: 0.92em var(--ll-font-mono);
 }
 
 .public-glossary-aliases {
@@ -889,9 +890,9 @@
   margin-bottom: 2px;
   color: var(--public-ink);
   font-size: 12px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  font-weight:600;
+  
+  
 }
 
 .public-glossary-card footer {
@@ -912,7 +913,7 @@
 .public-glossary-related > span {
   color: var(--public-muted);
   font-size: 12px;
-  font-weight: 800;
+  font-weight:600;
 }
 
 .public-glossary-related ul {
@@ -947,7 +948,7 @@
 
 .public-glossary-empty {
   border: 1px dashed var(--ll-border-strong);
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 24px;
   color: var(--public-muted);
 }
@@ -983,7 +984,7 @@
   align-items: center;
   color: var(--public-muted);
   font-size: 12px;
-  font-weight: 750;
+  font-weight:600;
 }
 
 .public-footer nav a:hover {
@@ -1000,8 +1001,8 @@
 .ll-language-switcher > span {
   color: var(--ll-muted);
   font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
+  font-weight:600;
+  
 }
 
 .ll-language-switcher > div {
@@ -1009,7 +1010,7 @@
   display: inline-flex;
   overflow: hidden;
   border: 1px solid var(--ll-border-strong);
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
 }
 
@@ -1022,7 +1023,7 @@
   background: transparent;
   color: var(--ll-muted);
   font-size: 12px;
-  font-weight: 800;
+  font-weight:600;
   cursor: pointer;
 }
 
@@ -1228,7 +1229,7 @@
 .public-document .public-foundations-toc {
   margin-top: 36px;
   border: 1px solid var(--public-line);
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 20px;
   background: var(--public-surface);
 }
@@ -1256,7 +1257,7 @@
   grid-template-columns: 34px minmax(0, 1fr);
   gap: 2px 10px;
   border: 1px solid var(--public-line);
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 12px;
   color: var(--public-ink);
   text-decoration: none;
@@ -1269,7 +1270,7 @@
 .public-foundations-toc a span {
   grid-row: span 2;
   color: var(--public-accent);
-  font: 800 14px var(--font-geist-mono), monospace;
+  font: 600 14px var(--ll-font-mono);
 }
 
 .public-foundations-toc a strong {
@@ -1291,9 +1292,9 @@
 .public-foundation-number {
   margin: 0 0 6px;
   color: var(--public-accent) !important;
-  font: 800 12px var(--font-geist-mono), monospace !important;
-  letter-spacing: .06em;
-  text-transform: uppercase;
+  font: 600 12px var(--ll-font-mono) !important;
+  
+  
 }
 
 .public-foundation-chapter h2 {
@@ -1316,7 +1317,7 @@
   padding: 1px 5px;
   background: var(--ll-sunken);
   color: var(--ll-accent);
-  font: 0.9em var(--font-geist-mono), monospace;
+  font: 0.9em var(--ll-font-mono);
 }
 
 .public-foundations strong {
@@ -1327,7 +1328,7 @@
   margin: 18px 0;
   border: 1px solid var(--public-line);
   border-left: 4px solid var(--ll-success-line);
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 14px 16px;
   background: var(--ll-sunken);
 }
@@ -1336,8 +1337,8 @@
   display: block;
   margin-bottom: 4px;
   font-size: 12px;
-  letter-spacing: .05em;
-  text-transform: uppercase;
+  
+  
 }
 
 .public-foundation-callout p {
@@ -1352,7 +1353,7 @@
 .public-foundation-callout.is-summary p {
   color: var(--public-ink);
   font-size: 17px;
-  font-weight: 650;
+  font-weight:600;
 }
 
 .public-foundation-example {
@@ -1370,7 +1371,7 @@
   max-width: 100%;
   overflow-x: auto;
   border: 1px solid var(--public-line);
-  border-radius: 10px;
+  border-radius: 4px;
 }
 
 .public-foundation-table table {
@@ -1389,12 +1390,12 @@
 .public-foundation-table thead th {
   background: var(--ll-surface-2);
   color: var(--public-ink);
-  font: 800 12px var(--font-geist-mono), monospace;
+  font: 600 12px var(--ll-font-mono);
 }
 
 .public-foundation-table tbody th {
   color: var(--public-ink);
-  font-weight: 750;
+  font-weight:600;
 }
 
 .public-foundation-table td {
@@ -1408,7 +1409,7 @@
 .public-foundation-code {
   overflow: hidden;
   border: 1px solid var(--ll-border-strong);
-  border-radius: 10px;
+  border-radius: 4px;
   background: var(--ll-bg);
 }
 
@@ -1417,7 +1418,7 @@
   border-bottom: 1px solid var(--ll-border);
   padding: 8px 14px;
   color: var(--ll-accent);
-  font: 800 11px var(--font-geist-mono), monospace;
+  font: 600 11px var(--ll-font-mono);
 }
 
 .public-foundation-code pre {
@@ -1425,7 +1426,7 @@
   overflow-x: auto;
   padding: 16px;
   color: var(--ll-text);
-  font: 13px/1.65 var(--font-geist-mono), monospace;
+  font: 13px/1.65 var(--ll-font-mono);
 }
 
 .public-foundation-code pre code {
@@ -1452,7 +1453,7 @@
   margin-right: 4px;
   color: var(--public-muted);
   font-size: 13px;
-  font-weight: 800;
+  font-weight:600;
 }
 
 .public-foundation-links ul {
@@ -1483,7 +1484,7 @@
 
 .public-foundation-check {
   border: 1px solid var(--public-line);
-  border-radius: 10px;
+  border-radius: 4px;
   background: var(--public-surface);
 }
 
@@ -1502,9 +1503,9 @@
 .public-foundation-check summary span {
   color: var(--public-accent);
   font-size: 12px;
-  font-weight: 800;
-  letter-spacing: .05em;
-  text-transform: uppercase;
+  font-weight:600;
+  
+  
 }
 
 .public-foundation-check summary strong {
@@ -1551,7 +1552,7 @@
 /* Home learning steps */
 .public-trust a {
   color: var(--public-accent);
-  font-weight: 750;
+  font-weight:600;
 }
 
 .public-home-steps {
@@ -1578,7 +1579,7 @@
   align-content: start;
   gap: 8px;
   border: 1px solid var(--public-line);
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 18px;
   background: var(--public-surface);
   color: var(--public-ink);
@@ -1634,14 +1635,14 @@
 .public-home-copy .public-trust a,
 .public-home-independence a {
   color: var(--public-accent);
-  font-weight: 750;
+  font-weight:600;
   text-underline-offset: 3px;
 }
 
 .public-home-visual {
   margin: 0;
   border: 1px solid var(--public-line);
-  border-radius: 18px;
+  border-radius: 4px;
   padding: 20px;
   background:
     radial-gradient(120% 80% at 100% 0%, color-mix(in srgb,var(--ll-accent-strong) 14%,transparent), transparent 60%),
@@ -1651,9 +1652,9 @@
 .public-home-visual figcaption {
   margin: 0 0 14px;
   color: var(--public-muted);
-  font: 700 12px var(--font-geist-mono), monospace;
-  text-transform: uppercase;
-  letter-spacing: .06em;
+  font: 600 12px var(--ll-font-mono);
+  
+  
 }
 
 .public-home-layers {
@@ -1671,7 +1672,7 @@
   gap: 12px;
   border: 1px solid var(--public-line);
   border-left: 4px solid var(--layer, var(--public-line));
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 11px 14px;
   background: color-mix(in srgb,var(--ll-bg) 55%,transparent);
 }
@@ -1706,7 +1707,7 @@
 .public-home-lesson small {
   color: var(--public-accent);
   font-size: 12px;
-  font-weight: 750;
+  font-weight:600;
 }
 
 .public-home-lesson strong {
@@ -1743,13 +1744,13 @@
   margin: 4px 0 0;
   color: var(--public-ink);
   font-size: clamp(1.5rem, 3vw, 2rem);
-  font-weight: 800;
+  font-weight:600;
   letter-spacing: -.02em;
 }
 
 .public-home-steps .public-home-step-index {
   color: var(--public-accent);
-  font: 800 13px var(--font-geist-mono), monospace;
+  font: 600 13px var(--ll-font-mono);
 }
 
 .public-home-independence {
