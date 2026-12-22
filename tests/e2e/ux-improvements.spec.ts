@@ -116,6 +116,10 @@ test("el catálogo cuenta los filtros plegados y permite limpiarlos", async ({ p
   await page.goto("/catalogo?level=professional");
   const summary = page.locator(".ent-more-filters > summary");
   await expect(summary).toContainText("1 activo");
+  // El título es un enlace, pero se lee como título: conserva la tipografía de su encabezado.
+  const title = page.locator(".ent-module-row-main h2").first();
+  const typography = (element: Element) => { const { fontSize, fontWeight, fontFamily } = getComputedStyle(element); return { fontSize, fontWeight, fontFamily }; };
+  expect(await title.locator("a").evaluate(typography)).toEqual(await title.evaluate(typography));
   await page.getByRole("button", { name: "Limpiar filtros" }).click();
   await expect(summary).not.toContainText("activo");
   await expect(page).toHaveURL(/\/catalogo$/u);

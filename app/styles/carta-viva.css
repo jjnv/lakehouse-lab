@@ -565,8 +565,8 @@
 .ent-assessment-requirement .ent-primary-action { margin-top: 4px; }
 
 /* Catálogo: el título abre el módulo; el recuento delata los filtros escondidos. */
-.ent-module-row-main h2 a { color: inherit; text-decoration: none; }
-.ent-module-row-main h2 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.ent-shell .ent-module-row .ent-module-row-main h2 a { color: inherit; font: inherit; letter-spacing: inherit; text-decoration: none; }
+.ent-shell .ent-module-row .ent-module-row-main h2 a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .ent-more-filters > summary b {
   margin-left: 8px;
   border-radius: var(--viva-pill);
