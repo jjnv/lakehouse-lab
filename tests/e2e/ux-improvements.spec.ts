@@ -1,5 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 
+async function waitForWorkspace(page: Page) {
+  await expect(page.locator(".ent-state-card")).toHaveCount(0, { timeout: 20_000 });
+  await expect(page.locator("main#main-content")).toBeVisible();
+}
+
 /** Contraste WCAG entre el texto de un elemento y su propio fondo (ambos opacos). */
 async function ownContrast(page: Page, selector: string) {
   return page.locator(selector).first().evaluate((element) => {
@@ -28,6 +33,7 @@ test.beforeEach(async ({ page }) => {
 for (const mode of [{ slug: "associate", required: 12 }, { slug: "professional", required: 32 }]) {
   test(`el simulacro ${mode.slug} explica qué falta en lugar de fallar al iniciarlo`, async ({ page }) => {
     await page.goto(`/simulacro/${mode.slug}`);
+    await waitForWorkspace(page);
     const requirement = page.locator(".ent-assessment-requirement");
     await expect(requirement).toContainText(`0/${mode.required} módulos superados`);
     await expect(requirement.getByRole("progressbar")).toHaveAttribute("aria-valuemax", String(mode.required));
@@ -39,6 +45,7 @@ for (const mode of [{ slug: "associate", required: 12 }, { slug: "professional",
 
 test("el test de un módulo sin actividad dice qué completar y lleva a las lecciones", async ({ page }) => {
   await page.goto("/curso/data-intelligence-platform-y-arquitectura-lakehouse?section=quiz");
+  await waitForWorkspace(page);
   const requirement = page.locator(".ent-assessment-requirement");
   await expect(requirement).toContainText("Completa las lecciones y el laboratorio");
   await expect(requirement).toContainText("0/6 actividades completadas");
@@ -123,4 +130,50 @@ test("el catálogo cuenta los filtros plegados y permite limpiarlos", async ({ p
   await page.getByRole("button", { name: "Limpiar filtros" }).click();
   await expect(summary).not.toContainText("activo");
   await expect(page).toHaveURL(/\/catalogo$/u);
+});
+
+test("con lecciones y laboratorio hechos el test se abre, y un fallo sin conexión no deja avisos fijos", async ({ browser, baseURL }, testInfo) => {
+  test.setTimeout(90_000);
+  const viewport = testInfo.project.use.viewport;
+  // Espacio propio: completa actividades sin alterar la sesión compartida por el resto de pruebas.
+  const context = await browser.newContext({ extraHTTPHeaders: {}, reducedMotion: "reduce", ...(viewport ? { viewport } : {}) });
+  try {
+    const page = await context.newPage();
+    const course = `${baseURL}/curso/data-intelligence-platform-y-arquitectura-lakehouse`;
+    await page.goto(`${baseURL}/entrar?return_to=%2Finicio`);
+    for (let lesson = 1; lesson <= 5; lesson += 1) {
+      await page.goto(`${course}/m01-l${lesson}`);
+      await waitForWorkspace(page);
+      await page.locator(`#lesson-m01-l${lesson} footer .ent-primary-action`).click();
+      await expect(page.getByRole("button", { name: "Lección completada" })).toBeDisabled();
+    }
+
+    await page.goto(`${course}?section=quiz`);
+    await waitForWorkspace(page);
+    const requirement = page.locator(".ent-assessment-requirement");
+    await expect(requirement).toContainText("5/6 actividades completadas");
+    await requirement.getByRole("link", { name: "Ir al laboratorio" }).click();
+    const attestation = page.locator(".ent-attestation");
+    await expect(attestation.getByRole("checkbox").first()).toBeEnabled();
+    for (const check of await attestation.getByRole("checkbox").all()) await check.check();
+    await attestation.locator(".ent-primary-action").click();
+    await expect(attestation.getByRole("checkbox").first()).toBeDisabled();
+
+    await page.goto(`${course}?section=quiz`);
+    await waitForWorkspace(page);
+    const start = page.getByRole("button", { name: "Iniciar intento" });
+    await expect(start).toBeEnabled();
+    await expect(requirement).toHaveCount(0);
+
+    await context.setOffline(true);
+    await start.click();
+    await expect(page.getByText("Sin conexión").first()).toBeVisible();
+    await expect(page.getByText("No se pudo guardar")).toHaveCount(0);
+    await context.setOffline(false);
+    await start.click();
+    await expect(page.locator(".ent-question-list fieldset").first()).toBeVisible();
+    await expect(page.getByText("Sin conexión")).toHaveCount(0);
+  } finally {
+    await context.close();
+  }
 });
