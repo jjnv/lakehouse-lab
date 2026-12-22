@@ -16,8 +16,8 @@ const recoveryText: Record<Locale, {
 }> = {
   es: {
     fallbackError: "No se pudo recuperar el espacio.",
-    label: "Codigo de recuperacion",
-    help: "El codigo vinculara este navegador con tu espacio existente. No se envia ningun correo.",
+    label: "Código de recuperación",
+    help: "El código vinculará este navegador con tu espacio existente. No se envía ningún correo.",
     pending: "Recuperando...",
     submit: "Recuperar mi espacio",
   },

@@ -56,7 +56,7 @@ const artworkByTrack: Record<CurriculumModule["track"], Omit<ModuleArtwork, "alt
   pipelines: {
     src: "/module-artwork/pipelines-orquestacion.svg",
     tone: "purple",
-    concept: "pipelines, orquestacion y calidad",
+    concept: "pipelines, orquestación y calidad",
   },
   performance: {
     src: "/module-artwork/rendimiento-finops.svg",
@@ -77,7 +77,7 @@ const artworkByTrack: Record<CurriculumModule["track"], Omit<ModuleArtwork, "alt
 
 const artworkByModule: Record<string, { motif: ModuleArtworkMotif; label: string; concept: string }> = {
   m01: { motif: "platform", label: "Arquitectura", concept: "plataforma lakehouse, almacenamiento y compute" },
-  m02: { motif: "compute", label: "Compute", concept: "compute clasico, serverless y SQL warehouses" },
+  m02: { motif: "compute", label: "Compute", concept: "compute clásico, serverless y SQL warehouses" },
   m03: { motif: "notebooks", label: "Notebooks", concept: "notebooks, SQL, Python y PySpark" },
   m04: { motif: "dataframes", label: "DataFrames", concept: "DataFrames, transformaciones y datos complejos" },
   m05: { motif: "spark", label: "Spark", concept: "Catalyst, particiones, joins y shuffles" },
@@ -89,18 +89,18 @@ const artworkByModule: Record<string, { motif: ModuleArtworkMotif; label: string
   m11: { motif: "unity-cicd", label: "Gobierno", concept: "Unity Catalog, Git folders y CI/CD esencial" },
   m12: { motif: "associate-project", label: "Hito Associate", concept: "proyecto Associate y simulacro interno" },
   m13: { motif: "streaming", label: "Streaming", concept: "Structured Streaming, triggers y checkpoints" },
-  m14: { motif: "stateful", label: "Estado", concept: "estado, ventanas, watermarks y datos tardios" },
-  m15: { motif: "kafka", label: "Eventos", concept: "Kafka, buses de eventos y garantias de entrega" },
+  m14: { motif: "stateful", label: "Estado", concept: "estado, ventanas, watermarks y datos tardíos" },
+  m15: { motif: "kafka", label: "Eventos", concept: "Kafka, buses de eventos y garantías de entrega" },
   m16: { motif: "cdc", label: "CDC", concept: "Change Data Feed, CDC, AUTO CDC y SCD" },
   m17: { motif: "streaming-project", label: "SLA streaming", concept: "proyecto de streaming con SLA" },
   m18: { motif: "declarative-pipelines", label: "Declarativo", concept: "Spark Declarative Pipelines en Lakeflow" },
   m19: { motif: "expectations", label: "Calidad", concept: "expectations, cuarentena y event logs" },
   m20: { motif: "repairs", label: "Repairs", concept: "Lakeflow Jobs avanzado, control flow y repairs" },
-  m21: { motif: "alerts", label: "Operacion", concept: "triggers, alertas, backfills y operacion" },
+  m21: { motif: "alerts", label: "Operación", concept: "triggers, alertas, backfills y operación" },
   m22: { motif: "pipeline-project", label: "Proyecto pipelines", concept: "proyecto de pipeline declarativo" },
   m23: { motif: "spark-tuning", label: "Tuning Spark", concept: "tuning avanzado de Spark" },
   m24: { motif: "delta-tuning", label: "Tuning Delta", concept: "Photon, data skipping y liquid clustering" },
-  m25: { motif: "finops", label: "FinOps", concept: "compute, politicas, etiquetas y costes" },
+  m25: { motif: "finops", label: "FinOps", concept: "compute, políticas, etiquetas y costes" },
   m26: { motif: "observability", label: "Observabilidad", concept: "Spark UI, Query Profile y system tables" },
   m27: { motif: "reliability", label: "Fiabilidad", concept: "proyecto de fiabilidad y coste" },
   m28: { motif: "python-tests", label: "Pruebas", concept: "proyectos Python, dependencias y pruebas" },
@@ -122,7 +122,7 @@ export function artworkForModule(module: Pick<CurriculumModule, "id" | "track" |
     tone: artwork.tone,
     motif: moduleArtwork.motif,
     label: moduleArtwork.label,
-    alt: `Ilustracion editorial sobre ${moduleArtwork.concept} para el modulo ${module.number}: ${module.title}.`,
+    alt: `Ilustración editorial sobre ${moduleArtwork.concept} para el módulo ${module.number}: ${module.title}.`,
   };
 }
 

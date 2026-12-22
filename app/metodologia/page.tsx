@@ -36,15 +36,15 @@ const methodologyText: Record<Locale, {
   report: string;
 }> = {
   es: {
-    kicker: "Metodologia editorial",
+    kicker: "Metodología editorial",
     title: "Cómo validamos el contenido.",
     lead: "Fuentes, revisión y limitaciones quedan visibles para que puedas evaluar la confianza antes de estudiar.",
     author: "Autoría y contexto",
     sources: "Fuentes utilizadas",
-    certification: "Relacion con Associate y Professional",
-    review: "Redaccion y revision tecnica",
-    updates: "Actualizacion, errores y versiones",
-    duration: "Duracion estimada",
+    certification: "Relación con Associate y Professional",
+    review: "Redacción y revisión técnica",
+    updates: "Actualización, errores y versiones",
+    duration: "Duración estimada",
     limits: "Limitaciones",
     report: "Reportar errores",
   },
@@ -84,11 +84,11 @@ export default async function MetodologiaPage() {
 
         <section><h2>{text.author}</h2><p>{EDITORIAL_OWNER.name}: {ownerRole}. {ownerNote}</p></section>
         <section><h2>{text.sources}</h2><ul>{methodologyReferences.map((reference) => <li key={reference.href}><a href={reference.href} rel="noreferrer">{reference.label}</a></li>)}</ul></section>
-        <section><h2>{text.certification}</h2><p>{locale === "en" ? "Blueprints guide coverage; they are not copied as exams. Associate and Professional are learning paths and milestones." : "Los blueprints guian cobertura; no se copian como examenes. Associate y Professional son rutas e hitos de aprendizaje."}</p></section>
-        <section><h2>{text.review}</h2><p>{locale === "en" ? `Current status: ${reviewStatus}. External reviewers are not claimed without public evidence.` : `Estado actual: ${reviewStatus}. No se declaran revisores externos sin evidencia publica.`}</p></section>
-        <section><h2>{text.updates}</h2><p>{updateFrequency} {locale === "en" ? "Editorial version" : "Version editorial"}: {CONTENT_VERSION_LABEL}. {locale === "en" ? "Global review" : "Revision global"}: {reviewDate}.</p></section>
+        <section><h2>{text.certification}</h2><p>{locale === "en" ? "Blueprints guide coverage; they are not copied as exams. Associate and Professional are learning paths and milestones." : "Los blueprints guían la cobertura; no se copian como exámenes. Associate y Professional son rutas e hitos de aprendizaje."}</p></section>
+        <section><h2>{text.review}</h2><p>{locale === "en" ? `Current status: ${reviewStatus}. External reviewers are not claimed without public evidence.` : `Estado actual: ${reviewStatus}. No se declaran revisores externos sin evidencia pública.`}</p></section>
+        <section><h2>{text.updates}</h2><p>{updateFrequency} {locale === "en" ? "Editorial version" : "Versión editorial"}: {CONTENT_VERSION_LABEL}. {locale === "en" ? "Global review" : "Revisión global"}: {reviewDate}.</p></section>
         <section><h2>{text.duration}</h2><p>{localizeDurationMethod(locale)}</p></section>
-        <section><h2>{text.limits}</h2><p>{locale === "en" ? "Lakehouse Lab is independent from Databricks. Internal practice exams are not official exams and do not guarantee passing." : "Lakehouse Lab es independiente de Databricks. Los simulacros internos no son examenes oficiales ni garantizan aprobar."}</p></section>
+        <section><h2>{text.limits}</h2><p>{locale === "en" ? "Lakehouse Lab is independent from Databricks. Internal practice exams are not official exams and do not guarantee passing." : "Lakehouse Lab es independiente de Databricks. Los simulacros internos no son exámenes oficiales ni garantizan aprobar."}</p></section>
         <section><h2>{text.report}</h2><p><a href={PROJECT_ISSUES_URL} rel="noreferrer">GitHub Issues</a> · <a href={PROJECT_REPOSITORY_URL} rel="noreferrer">{PROJECT_REPOSITORY_URL}</a></p></section>
       </article>
     </main>

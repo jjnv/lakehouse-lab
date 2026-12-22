@@ -31,7 +31,7 @@ const changelogText: Record<Locale, {
     lead: "Registro público compacto de cambios relevantes.",
     aria: "Cambios editoriales",
     reference: "Referencia",
-    noReference: "Sin issue o PR asociado todavia.",
+    noReference: "Sin issue o PR asociado todavía.",
     type: "Cambio",
     description: "Cambio editorial registrado en el repositorio del proyecto.",
   },

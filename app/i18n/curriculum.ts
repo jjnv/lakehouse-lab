@@ -474,7 +474,7 @@ function englishDomain(domain: string): string {
     .replace("Todos los dominios Professional", "All Professional domains")
     .replace("Arquitectura", "Architecture")
     .replace("Calidad", "Quality")
-    .replace("OperaciÃ³n", "Operations")
+    .replace("Operación", "Operations")
     .replace("Operacion", "Operations")
     .replace("Rendimiento", "Performance")
     .replace("Coste", "Cost")

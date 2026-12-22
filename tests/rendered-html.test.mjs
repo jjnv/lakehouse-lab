@@ -80,7 +80,7 @@ test("the server bundle contains the complete public launch surface", () => {
     "Professional",
     "Simulacros",
     "Condiciones de uso",
-    "Proyecto independiente|PreparaciÃ³n independiente",
+    "Proyecto independiente|Preparación independiente",
     "og-public.png",
   ]) {
     assert.ok(new RegExp(contract, "u").test(serverJavaScript), `public launch surface is missing ${contract}`);

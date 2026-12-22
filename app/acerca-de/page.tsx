@@ -34,7 +34,7 @@ const aboutText: Record<Locale, {
       { title: "Independencia", body: "No está afiliado, patrocinado ni avalado por Databricks. Las marcas citadas pertenecen a sus titulares." },
     ],
     facts: { version: "Versión", reviewed: "Revisado", language: "Idioma", languageValue: "Español e inglés" },
-    repo: "Repositorio publico",
+    repo: "Repositorio público",
     issues: "Avisar de contenido desactualizado",
   },
   en: {
@@ -67,7 +67,7 @@ export default async function AboutPage() {
           <h2>{locale === "en" ? "Project facts" : "Datos del proyecto"}</h2>
           <dl className="public-facts"><div><dt>{text.facts.version}</dt><dd>{CONTENT_VERSION_LABEL}</dd></div><div><dt>{text.facts.reviewed}</dt><dd>{reviewDate}</dd></div><div><dt>{text.facts.language}</dt><dd>{text.facts.languageValue}</dd></div></dl>
         </section>
-        <section><h2>{locale === "en" ? "Code and collaboration" : "Codigo y colaboracion"}</h2><p><a href={PROJECT_REPOSITORY_URL} rel="noreferrer">{text.repo}</a> · <a href={PROJECT_ISSUES_URL} rel="noreferrer">{text.issues}</a></p></section>
+        <section><h2>{locale === "en" ? "Code and collaboration" : "Código y colaboración"}</h2><p><a href={PROJECT_REPOSITORY_URL} rel="noreferrer">{text.repo}</a> · <a href={PROJECT_ISSUES_URL} rel="noreferrer">{text.issues}</a></p></section>
       </article>
     </main>
   </PublicShell>;
