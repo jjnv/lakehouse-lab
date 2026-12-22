@@ -39,6 +39,7 @@
   background: var(--ll-surface);
 }
 .sql-lab-challenges h3 { margin: 0; font-size: 15px; }
+.sql-lab-challenge-list { display: grid; gap: 14px; }
 .sql-lab-challenges section { display: grid; gap: 6px; }
 .sql-lab-challenges ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .sql-lab-challenges a {
@@ -166,6 +167,7 @@
   cursor: pointer;
 }
 .sql-lab-reset:hover { color: var(--ll-text); }
+.sql-lab-undo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 8px 0 0; color: var(--ll-muted); font-size: 14px; }
 
 .sql-lab-status { margin: 12px 0 0; color: var(--ll-muted); font-size: 13px; }
 .sql-lab-status.is-failed { color: var(--ll-warning); }
@@ -207,8 +209,13 @@
 
 @media (max-width: 1000px) {
   .sql-lab { grid-template-columns: 1fr; }
-  .sql-lab-challenges { position: static; }
-  .sql-lab-challenges ul { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  /* Una tira desplazable: el enunciado y el editor quedan a la vista sin recorrer los 12 retos. */
+  .sql-lab-challenges { position: static; min-width: 0; }
+  .sql-lab-challenge-list { display: flex; gap: 18px; overflow-x: auto; margin-inline: -6px; padding: 6px; scrollbar-width: thin; }
+  .sql-lab-challenge-list section { flex: 0 0 auto; align-content: start; }
+  .sql-lab-challenges ul { display: flex; gap: 8px; }
+  .sql-lab-challenges li { flex: 0 0 min(210px, 62vw); }
+  .sql-lab-challenges a { height: 100%; align-content: start; border-color: var(--ll-border); }
 }
 
 @media (forced-colors: active) {

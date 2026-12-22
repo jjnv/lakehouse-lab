@@ -32,8 +32,8 @@ const simulatorListText: Record<Locale, {
     open: "Ver simulacro",
     privacyNote: "Necesitas un espacio privado para responder. Las claves se corrigen en el servidor y no se muestran antes de enviar el intento.",
     cards: [
-      { label: "Associate", title: "Fundamentos de Data Engineering", body: "Revisa los dominios troncales antes de avanzar o decidir si necesitas más práctica.", href: "/simulacro/associate" },
-      { label: "Professional", title: "Arquitectura y operación avanzada", body: "Practica decisiones de streaming, rendimiento, gobierno, operación y entrega.", href: "/simulacro/professional" },
+      { label: "Associate", title: "Fundamentos de Data Engineering", body: "Revisa los dominios troncales antes de avanzar o decidir si necesitas más práctica. Se abre al superar los 12 primeros módulos.", href: "/simulacro/associate" },
+      { label: "Professional", title: "Arquitectura y operación avanzada", body: "Practica decisiones de streaming, rendimiento, gobierno, operación y entrega. Se abre al superar los 32 módulos.", href: "/simulacro/professional" },
     ],
   },
   en: {
@@ -44,8 +44,8 @@ const simulatorListText: Record<Locale, {
     open: "View practice exam",
     privacyNote: "You need a private workspace to answer. Keys are scored on the server and are not shown before you submit the attempt.",
     cards: [
-      { label: "Associate", title: "Data Engineering foundations", body: "Review the core domains before moving ahead or deciding whether you need more practice.", href: "/simulacro/associate" },
-      { label: "Professional", title: "Advanced architecture and operations", body: "Practice decisions across streaming, performance, governance, operations, and delivery.", href: "/simulacro/professional" },
+      { label: "Associate", title: "Data Engineering foundations", body: "Review the core domains before moving ahead or deciding whether you need more practice. Unlocks after you pass the first 12 modules.", href: "/simulacro/associate" },
+      { label: "Professional", title: "Advanced architecture and operations", body: "Practice decisions across streaming, performance, governance, operations, and delivery. Unlocks after you pass all 32 modules.", href: "/simulacro/professional" },
     ],
   },
 };

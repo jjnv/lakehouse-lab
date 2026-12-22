@@ -96,7 +96,7 @@ function ExampleBlock({ example }: { example: FoundationExample }) {
       <figure className="public-foundation-example">
         <div className="public-foundation-table" tabIndex={0} role="region" aria-label={example.caption}>
           <table>
-            <thead><tr>{example.columns.map((column, index) => <th key={index} scope="col">{column}</th>)}</tr></thead>
+            <thead><tr>{example.columns.map((column, index) => column ? <th key={index} scope="col">{column}</th> : <td key={index} />)}</tr></thead>
             <tbody>
               {example.rows.map((row, rowIndex) => (
                 <tr key={rowIndex}>{row.map((cell, cellIndex) => cellIndex === 0 && !example.columns[0]

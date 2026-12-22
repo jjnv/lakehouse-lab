@@ -555,14 +555,20 @@
 /* Desplegables: boya a la derecha; abierta, solo queda la línea. */
 .ent-module-group > summary,
 .public-foundation-check summary,
-.ent-editorial-meta > summary {
+.ent-editorial-meta > summary,
+.ent-shell :is(.ent-phase, .ent-record-disclosure, .ent-settings-disclosure, .ent-settings-advanced) > summary,
+:root :is(.pg-fold, .pg-metadata, .pg-chronology, .pg-evidence-item) > summary,
+:root :is(.sql-lab-brief, .sql-lab-schema) details > summary {
   position: relative;
   padding-right: 52px;
 }
 
 .ent-module-group > summary::after,
 .public-foundation-check summary::after,
-.ent-editorial-meta > summary::after {
+.ent-editorial-meta > summary::after,
+.ent-shell :is(.ent-phase, .ent-record-disclosure, .ent-settings-disclosure, .ent-settings-advanced) > summary::after,
+:root :is(.pg-fold, .pg-metadata, .pg-chronology, .pg-evidence-item) > summary::after,
+:root :is(.sql-lab-brief, .sql-lab-schema) details > summary::after {
   content: "";
   position: absolute;
   top: 50%;
@@ -579,7 +585,10 @@
 
 .ent-module-group[open] > summary::after,
 .public-foundation-check[open] summary::after,
-.ent-editorial-meta[open] > summary::after {
+.ent-editorial-meta[open] > summary::after,
+.ent-shell :is(.ent-phase, .ent-record-disclosure, .ent-settings-disclosure, .ent-settings-advanced)[open] > summary::after,
+:root :is(.pg-fold, .pg-metadata, .pg-chronology, .pg-evidence-item)[open] > summary::after,
+:root :is(.sql-lab-brief, .sql-lab-schema) details[open] > summary::after {
   background: linear-gradient(var(--ll-ink), var(--ll-ink)) center / 9px 1.5px no-repeat;
 }
 

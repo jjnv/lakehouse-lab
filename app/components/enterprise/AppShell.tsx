@@ -152,16 +152,17 @@ export default function AppShell({ active, title, children, variant, authenticat
     <div className={`ent-shell ent-shell-${variant}`} style={shellStyle}>
       <a className="ent-skip-link" href="#main-content">{text.skip}</a>
 
-      {hasGlobalNavigation ? <header className="ent-mobile-header" inert={drawerOpen && mobileNavigation ? true : undefined}>
+      {/* La cabecera de la página es .ent-topbar; esta barra solo da acceso a la navegación. */}
+      {hasGlobalNavigation ? <nav className="ent-mobile-header" aria-label={text.mobileMenu} inert={drawerOpen && mobileNavigation ? true : undefined}>
         <a className="ent-mobile-brand" href={brandHref} aria-label={text.brandHome(brand.productName)}>
-          {brand.logoUrl ? <img src={brand.logoUrl} alt={brand.logoAlt ?? brand.organizationName} /> : <span className="ent-brand-mark" aria-hidden="true"><i /><i /><i /></span>}
+          {brand.logoUrl ? <img src={brand.logoUrl} alt="" /> : <span className="ent-brand-mark" aria-hidden="true"><i /><i /><i /></span>}
           <span><b>{brand.organizationName}</b><small>{brand.productName}</small></span>
         </a>
         <button ref={menuButtonRef} className="ent-menu-button" type="button" aria-controls="enterprise-navigation" aria-expanded={drawerOpen} aria-haspopup="dialog" onClick={() => { restoreDrawerFocusRef.current = false; setDrawerOpen(true); }}>
           <span aria-hidden="true"><i /><i /><i /></span>
           <span>{text.mobileMenu}</span>
         </button>
-      </header> : null}
+      </nav> : null}
 
       {hasGlobalNavigation && drawerOpen && mobileNavigation ? <button className="ent-drawer-backdrop" type="button" tabIndex={-1} aria-hidden="true" onClick={() => closeDrawer(true)} /> : null}
 

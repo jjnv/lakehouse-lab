@@ -25,6 +25,8 @@ type SqlLabCopy = {
   run: string;
   check: string;
   reset: string;
+  resetDone: string;
+  undo: string;
   loadingEngine: string;
   engineReady: string;
   engineFailed: string;
@@ -34,6 +36,7 @@ type SqlLabCopy = {
   resultCaption: (rows: number, ms: number) => string;
   truncated: (shown: number, total: number) => string;
   emptyResult: string;
+  noResultYet: string;
   passed: string;
   failed: Record<CompareReason, string>;
   checkFailed: string;
@@ -63,6 +66,8 @@ export const SQL_LAB_UI: Record<Locale, SqlLabCopy> = {
     run: "Ejecutar",
     check: "Comprobar solución",
     reset: "Restaurar consulta inicial",
+    resetDone: "Se ha restaurado la consulta inicial.",
+    undo: "Deshacer",
     loadingEngine: "Cargando el motor Rust/WebAssembly…",
     engineReady: "Motor listo.",
     engineFailed: "No se pudo cargar el motor en este navegador. Puedes seguir comprobando soluciones en el servidor.",
@@ -72,6 +77,7 @@ export const SQL_LAB_UI: Record<Locale, SqlLabCopy> = {
     resultCaption: (rows, ms) => `${rows} ${rows === 1 ? "fila" : "filas"} · ${ms} ms en tu navegador`,
     truncated: (shown, total) => `Se muestran ${shown} de ${total} filas.`,
     emptyResult: "La consulta no devolvió filas.",
+    noResultYet: "Ejecuta la consulta para ver aquí sus filas.",
     passed: "¡Correcto! Tu consulta produce exactamente el resultado esperado.",
     failed: {
       columns: "Aún no: el número de columnas no coincide con las esperadas.",
@@ -123,6 +129,8 @@ export const SQL_LAB_UI: Record<Locale, SqlLabCopy> = {
     run: "Run",
     check: "Check solution",
     reset: "Restore starter query",
+    resetDone: "The starter query has been restored.",
+    undo: "Undo",
     loadingEngine: "Loading the Rust/WebAssembly engine…",
     engineReady: "Engine ready.",
     engineFailed: "The engine could not load in this browser. You can still check solutions on the server.",
@@ -132,6 +140,7 @@ export const SQL_LAB_UI: Record<Locale, SqlLabCopy> = {
     resultCaption: (rows, ms) => `${rows} ${rows === 1 ? "row" : "rows"} · ${ms} ms in your browser`,
     truncated: (shown, total) => `Showing ${shown} of ${total} rows.`,
     emptyResult: "The query returned no rows.",
+    noResultYet: "Run the query to see its rows here.",
     passed: "Correct! Your query produces exactly the expected result.",
     failed: {
       columns: "Not yet: the number of columns does not match the expected ones.",

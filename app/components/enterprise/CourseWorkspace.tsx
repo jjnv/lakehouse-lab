@@ -12,6 +12,7 @@ import {
 import type { PublicModule } from "../../enterprise/curriculum";
 import type { CommunityResourceRecommendationPublic, NotebookPreviewPayload } from "../../enterprise/contracts";
 import AssessmentPanel from "./AssessmentPanel";
+import { moduleQuizRequirement } from "./assessment-requirements";
 import InlineText from "../InlineText";
 import { SaveState, useDashboard } from "./useDashboard";
 import { courseWorkspaceText } from "../../i18n/dictionaries";
@@ -383,6 +384,8 @@ export default function CourseWorkspace({
   );
   const unlocked = readOnly ? true : progress?.unlocked ?? false;
   const preview = personalized && state.dashboard ? !unlocked : false;
+  // Los prerrequisitos llegan como identificadores («m01»): se muestran como los lee una persona.
+  const prerequisites = module.prerequisites.map((id) => text.breadcrumbs.module(id.replace(/^m/u, ""))).join(", ");
   const completedLessons = new Set(progress?.completedLessonIds ?? []);
   const moduleIndex =
     state.dashboard?.modules.findIndex((item) => item.id === module.id) ?? -1;
@@ -686,7 +689,15 @@ export default function CourseWorkspace({
       7) *
       100,
   );
-  const allLessonsDone = completedLessons.size === module.lessons.length;
+  const quizProgress = moduleQuizRequirement(progress, module.lessons.length);
+  const quizRequirement = preview || !quizProgress.met ? {
+    text: preview ? text.quizRequirementLocked(prerequisites) : text.quizRequirement,
+    completed: quizProgress.completed,
+    required: quizProgress.required,
+    unit: text.quizRequirementUnit,
+    href: preview ? "/mi-aprendizaje" : `/curso/${module.slug}${completedLessons.size < module.lessons.length ? "" : "?section=lab"}`,
+    action: preview ? text.quizRequirementPlan : completedLessons.size < module.lessons.length ? text.quizRequirementLessons : text.quizRequirementLab,
+  } : undefined;
   const currentCoursePath = singleLessonMode && initialLessonId ? `/curso/${module.slug}/${initialLessonId}` : `/curso/${module.slug}`;
   const visibleLessons = singleLessonMode && initialLessonId
     ? module.lessons
@@ -726,8 +737,8 @@ export default function CourseWorkspace({
         <div className="ent-course-toolbar">
           <nav className="ent-breadcrumbs" aria-label={locale === "en" ? "Breadcrumbs" : "Migas de pan"}>
             <a href="/catalogo">{text.breadcrumbs.catalog}</a>
-            <a href={`/curso/${module.slug}`}>{text.breadcrumbs.module(module.number)}</a>
-            {singleLessonMode && initialLessonId ? <span>{text.breadcrumbs.lesson(module.lessons.findIndex((lesson) => lesson.id === initialLessonId) + 1)}</span> : null}
+            {singleLessonMode ? <a href={`/curso/${module.slug}`}>{text.breadcrumbs.module(module.number)}</a> : <span aria-current="page">{text.breadcrumbs.module(module.number)}</span>}
+            {singleLessonMode && initialLessonId ? <span aria-current="page">{text.breadcrumbs.lesson(module.lessons.findIndex((lesson) => lesson.id === initialLessonId) + 1)}</span> : null}
           </nav>
           <button ref={contentsOpenerRef} type="button" className="ent-secondary-action ent-course-contents-trigger" aria-haspopup="dialog" aria-controls="module-contents" onClick={() => setContentsOpen(true)}>
             {locale === "en" ? "Module content" : "Contenido del módulo"}
@@ -743,7 +754,7 @@ export default function CourseWorkspace({
           <div className="ent-preview-notice" role="note">
             <b>{locale === "en" ? "Preview" : "Vista previa"}</b>
             <p>
-              {text.previewNotice(module.prerequisites.join(", ") || (locale === "en" ? "previous prerequisites" : "los prerrequisitos anteriores"))}
+              {text.previewNotice(prerequisites)}
             </p>
           </div>
         ) : null}
@@ -784,7 +795,7 @@ export default function CourseWorkspace({
               <ul>{module.outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}</ul>
             </div>
             <dl>
-              <div><dt>{text.lessonBrief.prereqs}</dt><dd>{module.prerequisites.length ? module.prerequisites.join(", ") : text.lessonBrief.none}</dd></div>
+              <div><dt>{text.lessonBrief.prereqs}</dt><dd>{module.prerequisites.length ? prerequisites : text.lessonBrief.none}</dd></div>
               <div><dt>{text.lastReview}</dt><dd>{module.sources[0]?.reviewedAt ?? "2026-07-22"}</dd></div>
               <div><dt>{text.level}</dt><dd>{module.level}</dd></div>
               <div><dt>{text.relatedPath}</dt><dd>{module.track}</dd></div>
@@ -803,6 +814,7 @@ export default function CourseWorkspace({
             aria-label={singleLessonMode ? (locale === "en" ? "Lesson content" : "Contenido de la lección") : labels.lessons}
             className="ent-lessons-panel"
           >
+            {singleLessonMode ? <h3 className="sr-only">{locale === "en" ? "Lesson content" : "Contenido de la lección"}</h3> : null}
             {visibleLessons.map(({ lesson, index }) => (
               <details
                 id={`lesson-${lesson.id}`}
@@ -1137,7 +1149,7 @@ export default function CourseWorkspace({
               title={`${locale === "en" ? "Quiz" : "Evaluación"} · ${module.short}`}
               bestScore={progress?.quizBestPercent ?? null}
               revision={state.dashboard.revision.value}
-              disabled={preview || !allLessonsDone || !progress?.labAttested}
+              requirement={quizRequirement}
               onState={state.setSaveState}
               onCompleted={state.refresh}
               locale={locale}

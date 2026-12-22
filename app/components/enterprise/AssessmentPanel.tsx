@@ -32,14 +32,24 @@ type AssessmentResultView = {
   }>;
 };
 
+export type AssessmentRequirement = {
+  text: string;
+  completed: number;
+  required: number;
+  unit: string;
+  href: string;
+  action: string;
+};
+
 type Props = {
   kind: AssessmentKind;
   moduleId?: string;
   revision: number;
   title: string;
   bestScore: number | null;
-  disabled?: boolean;
-  onState: (state: Exclude<SaveStateValue, "idle">) => void;
+  /** Lo que falta para poder empezar. Sustituye a los controles de inicio hasta cumplirlo. */
+  requirement?: AssessmentRequirement;
+  onState: (state: SaveStateValue) => void;
   onCompleted: () => Promise<void> | void;
   locale?: Locale;
 };
@@ -73,7 +83,7 @@ export default function AssessmentPanel({
   revision,
   title,
   bestScore,
-  disabled = false,
+  requirement,
   onState,
   onCompleted,
   locale = "es",
@@ -89,6 +99,7 @@ export default function AssessmentPanel({
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
   const [warning, setWarning] = useState("");
   const [recovering, setRecovering] = useState(true);
+  const [starting, setStarting] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const [marked, setMarked] = useState<string[]>([]);
   const [currentRevision, setCurrentRevision] = useState(revision);
@@ -145,7 +156,7 @@ export default function AssessmentPanel({
 
   const start = useCallback(async () => {
     setError(null);
-    onState("saving");
+    setStarting(true);
     try {
       const response = await fetch("/api/assessments", {
         method: "POST",
@@ -170,12 +181,15 @@ export default function AssessmentPanel({
       setPage(0);
       setCurrentQuestionIndex(0);
       setReviewing(false);
-      onState("saved");
+      onState("idle");
     } catch (caught) {
+      // No había nada que guardar: el motivo se explica junto al botón, no como fallo de guardado.
       setError(
         caught instanceof Error ? caught.message : (locale === "en" ? "Could not start attempt." : "No se pudo iniciar."),
       );
-      onState(navigator.onLine ? "error" : "offline");
+      if (!navigator.onLine) onState("offline");
+    } finally {
+      setStarting(false);
     }
   }, [effectiveRevision, kind, locale, moduleId, onState, restoreAttempt, timingMode]);
 
@@ -306,7 +320,12 @@ export default function AssessmentPanel({
             </span>
           ) : null}
         </div>
-        <div>
+        {requirement ? <div className="ent-assessment-requirement">
+          <p>{requirement.text}</p>
+          <div className="ent-progress" role="progressbar" aria-label={requirement.text} aria-valuemin={0} aria-valuemax={requirement.required} aria-valuenow={requirement.completed}><i style={{ width: `${Math.round(requirement.completed / requirement.required * 100)}%` }} /></div>
+          <small>{requirement.completed}/{requirement.required} {requirement.unit}</small>
+          <a className="ent-primary-action" href={requirement.href}>{requirement.action}</a>
+        </div> : <div>
           <label htmlFor={`timing-${kind}-${moduleId ?? "global"}`}>
             {text.timingLabel}
           </label>
@@ -316,7 +335,7 @@ export default function AssessmentPanel({
             onChange={(event) =>
               setTimingMode(event.target.value as AssessmentTimingMode)
             }
-            disabled={disabled}
+            disabled={starting}
           >
             <option value="untimed">{text.timingUntimed}</option>
             <option value="1x">{text.timing1x}</option>
@@ -326,14 +345,14 @@ export default function AssessmentPanel({
           <button
             type="button"
             className="ent-primary-action"
-            disabled={disabled}
+            disabled={starting}
             onClick={() => void start()}
           >
-            {disabled
-              ? text.startDisabled
+            {starting
+              ? text.starting
               : text.startBtn}
           </button>
-        </div>
+        </div>}
         {error ? (
           <p className="ent-inline-error" role="alert">
             {error}

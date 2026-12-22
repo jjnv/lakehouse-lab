@@ -54,12 +54,14 @@ export default function CatalogWorkspace({
     moduleSummary: "Description",
     resourceDetails: "Details",
     moreFilters: "More filters",
+    activeFilters: (count: number) => `${count} active`,
     phaseModules: (count: number) => `${count} modules`,
     source: "Open source",
   } : {
     moduleSummary: "Descripción",
     resourceDetails: "Detalles",
     moreFilters: "Más filtros",
+    activeFilters: (count: number) => count === 1 ? "1 activo" : `${count} activos`,
     phaseModules: (count: number) => `${count} módulos`,
     source: "Abrir fuente",
   };
@@ -170,6 +172,10 @@ export default function CatalogWorkspace({
     })?.phaseId ?? phases[0]?.[0];
   }, [modules, personalized, phase, phases, progressMap]);
   const resultCount = surface === "modules" ? filteredModules.length : filteredResources.length;
+  const extraFilters = surface === "modules"
+    ? Number(level !== "all") + Number(personalized && status !== "all")
+    : Number(difficulty !== "all") + Number(format !== "all") + Number(previewOnly);
+  const filtersActive = Boolean(normalized) || phase !== "all" || extraFilters > 0;
 
   return (
     <div className="ent-page-stack ent-catalog-workspace">
@@ -201,7 +207,7 @@ export default function CatalogWorkspace({
           </select>
         </label>
         <details className="ent-more-filters">
-          <summary>{ui.moreFilters}</summary>
+          <summary><span>{ui.moreFilters}</span>{extraFilters ? <b>{ui.activeFilters(extraFilters)}</b> : null}</summary>
           <div>
             {surface === "modules" ? (
               <>
@@ -220,6 +226,7 @@ export default function CatalogWorkspace({
       </section>
 
       <p className="ent-result-count" aria-live="polite"><strong>{resultCount}</strong><span>{text.resultsCount(resultCount).replace(/^\d+\s*/, "")}</span></p>
+      {filtersActive && resultCount ? <button type="button" className="ent-secondary-action ent-clear-filters" onClick={clearFilters}>{text.clearFilters}</button> : null}
 
       {surface === "modules" ? (
         groupedModules.length ? <div className="ent-module-groups">{groupedModules.map((group) => {
@@ -234,7 +241,7 @@ export default function CatalogWorkspace({
               return <article key={module.id} className={`ent-module-row ${progress?.completed ? "is-complete" : ""}`}>
                 <div className="ent-module-row-main">
                   <span>{module.number}</span>
-                  <div><small>{module.level}</small><h2>{module.title}</h2></div>
+                  <div><small>{module.level}</small><h2><a href={`/curso/${module.slug}`} tabIndex={-1}>{module.title}</a></h2></div>
                   <a className="ent-module-row-action" href={`/curso/${module.slug}`} aria-label={`${action}: ${module.title}`}>{action}</a>
                 </div>
                 {personalized && percent > 0 ? <div className="ent-progress" role="progressbar" aria-label={locale === "en" ? `Progress for ${module.title}` : `Progreso de ${module.title}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><i style={{ width: `${percent}%` }} /></div> : null}

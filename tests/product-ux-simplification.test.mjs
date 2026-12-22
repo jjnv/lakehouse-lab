@@ -107,13 +107,14 @@ test("the private simulator consumes complete Spanish and English copy", async (
     read("app/i18n/dictionaries.ts"),
   ]);
 
-  for (const key of ["title", "desc", "thresholdLabel", "thresholdVal", "thresholdDesc", "bestScoreLabel", "bestScoreDesc", "timingLabel", "timingVal", "timingDesc", "disclaimerTitle", "disclaimerBody"]) {
+  for (const key of ["title", "startTitle", "requirementTitle", "requirement", "requirementUnit", "requirementAction", "desc", "thresholdLabel", "thresholdVal", "thresholdDesc", "bestScoreLabel", "bestScoreDesc", "timingLabel", "timingVal", "timingDesc", "disclaimerTitle", "disclaimerBody"]) {
     assert.match(dictionaries, new RegExp(`\\b${key}:`, "u"), `simulator dictionary is missing ${key}`);
     assert.match(workspace, new RegExp(`text\\.${key}\\b`, "u"), `SimulatorWorkspace does not consume ${key}`);
   }
   assert.match(workspace, /const modeLabel = mode === "associate" \? "Associate" : "Professional"/u);
   assert.match(workspace, /const simulatorTitle = text\.title\(modeLabel\)/u);
-  assert.match(workspace, /<AssessmentPanel[^>]+title=\{simulatorTitle\}[^>]+locale=\{locale\}/u);
+  assert.match(workspace, /<h2 id="simulator-heading">\{simulatorTitle\}<\/h2>/u);
+  assert.match(workspace, /<AssessmentPanel[^>]+title=\{requirement\.met \? text\.startTitle : text\.requirementTitle\}[^>]+locale=\{locale\}/u);
   assert.match(workspace, /<SaveState[^>]+locale=\{locale\}/u);
   assert.doesNotMatch(workspace, /titleAssociate|titlePro|introDesc|timingAdap/u);
   for (const message of ["Preguntas originales", "Original questions", "Adaptación de tiempo", "Time adjustment"]) {

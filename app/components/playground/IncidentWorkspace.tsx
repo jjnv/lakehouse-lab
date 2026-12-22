@@ -129,6 +129,12 @@ export default function IncidentWorkspace({ scenarioId, locale, authenticated, l
     persist({ seed: randomSeed(), mode, inputs: [], idempotencyKey: randomKey() }, false);
   };
 
+  // Reiniciar o cambiar de modo descarta el intento: con acciones hechas, se confirma antes.
+  const requestRestart = (mode?: LearningMode) => {
+    if (session.inputs.length && !window.confirm(label.restartConfirm)) return;
+    restart(mode);
+  };
+
   const save = async () => {
     setSaveStatus("saving");
     try {
@@ -201,11 +207,11 @@ export default function IncidentWorkspace({ scenarioId, locale, authenticated, l
       <div className="pg-pager-controls">
         <label className="pg-mode">
           <span>{label.mode}</span>
-          <select value={session.mode} onChange={(event) => restart(event.target.value as LearningMode)} aria-describedby="pg-mode-help">
+          <select value={session.mode} onChange={(event) => requestRestart(event.target.value as LearningMode)} aria-describedby="pg-mode-help">
             {LEARNING_MODES.map((mode) => <option key={mode} value={mode}>{ui.modes[mode].label}</option>)}
           </select>
         </label>
-        <button type="button" className="ent-secondary-action" onClick={() => restart()}>{label.restart}</button>
+        <button type="button" className="ent-secondary-action" onClick={() => requestRestart()}>{label.restart}</button>
       </div>
       <div className="pg-timebar" aria-hidden="true"><i style={{ width: `${Math.min(100, (state.elapsedMinutes / limit) * 100)}%` }} /></div>
       <p id="pg-mode-help" className="pg-muted pg-pager-note">{ui.modes[session.mode].description} · {label.timeLeft}: {remaining} {label.minutes} · {label.syntheticNotice}</p>

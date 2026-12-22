@@ -5,6 +5,17 @@ import type { CurriculumSearchResult } from "../../enterprise/contracts";
 import { searchText } from "../../i18n/dictionaries";
 import type { Locale } from "../../i18n/config";
 
+function SearchIcon() {
+  return (
+    <span className="ent-search-symbol" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" focusable="false">
+        <circle cx="11" cy="11" r="6.5" />
+        <path d="m16 16 4.5 4.5" />
+      </svg>
+    </span>
+  );
+}
+
 type CurriculumSearchProps = {
   locale?: Locale;
 };
@@ -129,13 +140,13 @@ export default function CurriculumSearch({ locale = "es" }: CurriculumSearchProp
         aria-label={text.label}
         onClick={openSearch}
       >
-        <span className="ent-search-symbol" aria-hidden="true">⌕</span>
+        <SearchIcon />
         <span>{locale === "en" ? "Search" : "Buscar"}</span>
         <kbd aria-hidden="true">Ctrl K</kbd>
       </button>
       <form id={`${resultsId}-search`} role="search" aria-label={text.label} hidden={!expanded} onSubmit={submit}>
         <label className="sr-only" htmlFor={resultsId}>{text.inputLabel}</label>
-        <span className="ent-search-symbol" aria-hidden="true">⌕</span>
+        <SearchIcon />
         <input
           ref={inputRef}
           id={resultsId}
@@ -150,7 +161,7 @@ export default function CurriculumSearch({ locale = "es" }: CurriculumSearchProp
           onFocus={() => setOpen(true)}
           onKeyDown={inputKeyDown}
         />
-        <kbd aria-hidden="true">Ctrl K</kbd>
+        <kbd aria-hidden="true">Esc</kbd>
       </form>
       <section id={`${resultsId}-results`} className="ent-search-popover" aria-label={text.resultsLabel} hidden={!expanded || !open} onKeyDown={(event) => {
         if (event.key === "Escape") {

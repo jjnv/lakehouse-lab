@@ -65,7 +65,9 @@ export default function SqlLabWorkspace({ locale, initialChallengeId }: { locale
   const [busy, setBusy] = useState<"run" | "check" | null>(null);
   const [result, setResult] = useState<ResultView | null>(null);
   const [check, setCheck] = useState<CheckView | null>(null);
+  const [discarded, setDiscarded] = useState<{ challengeId: string; sql: string } | null>(null);
   const engineRef = useRef<SqlEngine | null>(null);
+  const challengeListRef = useRef<HTMLDivElement>(null);
   const highlightRef = useRef<HTMLPreElement>(null);
   const tokens = tokenizeSql(sql);
 
@@ -90,6 +92,15 @@ export default function SqlLabWorkspace({ locale, initialChallengeId }: { locale
     };
   }, []);
 
+  // En pantallas estrechas la lista es una tira horizontal: se centra el reto abierto sin mover la página.
+  useEffect(() => {
+    const list = challengeListRef.current;
+    const current = list?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!list || !current || list.scrollWidth <= list.clientWidth) return;
+    const offset = current.getBoundingClientRect().left - list.getBoundingClientRect().left;
+    list.scrollLeft += offset - (list.clientWidth - current.offsetWidth) / 2;
+  }, [challengeId]);
+
   function selectChallenge(event: MouseEvent<HTMLAnchorElement>, next: SqlChallenge) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
     event.preventDefault();
@@ -102,8 +113,18 @@ export default function SqlLabWorkspace({ locale, initialChallengeId }: { locale
   }
 
   function updateSql(next: string) {
+    setDiscarded(null);
     setEdits((current) => ({ ...current, [challenge.id]: next }));
     writeDraft(challenge.id, next);
+  }
+
+  /** Vuelve a la consulta inicial, pero guarda la del usuario para poder deshacerlo. */
+  function resetSql() {
+    const previous = sql;
+    updateSql(challenge.starter);
+    setResult(null);
+    setCheck(null);
+    if (previous !== challenge.starter) setDiscarded({ challengeId: challenge.id, sql: previous });
   }
 
   function run() {
@@ -167,6 +188,7 @@ export default function SqlLabWorkspace({ locale, initialChallengeId }: { locale
     <div className="sql-lab">
       <nav className="sql-lab-challenges" aria-label={ui.challenges}>
         <h3>{ui.challenges}</h3>
+        <div ref={challengeListRef} className="sql-lab-challenge-list">
         {LEVELS.map((level) => {
           const items = SQL_CHALLENGES.filter((item) => item.level === level);
           return items.length ? <section key={level} aria-label={ui.levels[level]}>
@@ -185,6 +207,7 @@ export default function SqlLabWorkspace({ locale, initialChallengeId }: { locale
             </ul>
           </section> : null;
         })}
+        </div>
       </nav>
 
       <div className="sql-lab-main">
@@ -230,15 +253,16 @@ export default function SqlLabWorkspace({ locale, initialChallengeId }: { locale
           <div className="sql-lab-actions">
             <button type="button" className="ent-primary-action" onClick={run} disabled={engineState !== "ready" || Boolean(busy)}>{ui.run}</button>
             <button type="button" className="ent-secondary-action" onClick={() => void submit()} disabled={Boolean(busy) || !sql.trim()}>{ui.check}</button>
-            <button type="button" className="sql-lab-reset" onClick={() => { updateSql(challenge.starter); setResult(null); setCheck(null); }}>{ui.reset}</button>
+            <button type="button" className="sql-lab-reset" onClick={resetSql}>{ui.reset}</button>
           </div>
+          {discarded?.challengeId === challenge.id ? <p className="sql-lab-undo" role="status">{ui.resetDone} <button type="button" className="sql-lab-reset" onClick={() => { updateSql(discarded.sql); document.getElementById(ids.editor)?.focus(); }}>{ui.undo}</button></p> : null}
           <p className={`sql-lab-status is-${engineState}`} role="status">{status}</p>
           {check ? <p className={`sql-lab-check is-${check.kind}`} role={check.kind === "error" ? "alert" : "status"}>{check.message}</p> : null}
         </div>
 
         <section className="sql-lab-results" aria-label={ui.results}>
           <h3>{ui.results}</h3>
-          {!result ? null : result.kind === "error" ? <p className="sql-lab-error" role="alert">{result.message}</p>
+          {!result ? <p>{ui.noResultYet}</p> : result.kind === "error" ? <p className="sql-lab-error" role="alert">{result.message}</p>
             : result.columns.length === 0 || result.total === 0 ? <p>{ui.emptyResult}</p>
             : <div className="sql-table-scroll" role="region" aria-label={ui.results} tabIndex={0}>
               <table>

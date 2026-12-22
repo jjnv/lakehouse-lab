@@ -79,7 +79,7 @@ export default function HomeChart({ locale, layers, moduleCount }: { locale: Loc
           <g className="carta-chart-start">
             <circle cx={start.x} cy={start.y} r="5" />
             <circle cx={start.x} cy={start.y} r="10" className="is-ring" />
-            <text x={start.x - 6} y={start.y + 30}>{`1 ${text.start}`}</text>
+            <text x={start.x - 6} y={start.y + 30}>1<tspan dx="7">{text.start}</tspan></text>
           </g>
           <text className="carta-chart-water" x="912" y="70" textAnchor="end">{text.water}</text>
         </svg>

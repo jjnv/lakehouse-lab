@@ -44,7 +44,7 @@ function LegacyImportCard({ dashboard, candidate, onImport, onDismiss, locale = 
   const serverLabs = dashboard.progress.filter((item) => item.labAttested).length;
   return <section className="ent-import-card" aria-labelledby="legacy-import-heading">
     <div><h2 id="legacy-import-heading">{text.legacyTitle}</h2><p>{text.legacyDesc}</p></div>
-    <div className="ent-import-comparison" role="group" aria-label="Comparación del progreso">
+    <div className="ent-import-comparison" role="group" aria-label={locale === "en" ? "Progress comparison" : "Comparación del progreso"}>
       <article><span>{text.legacyYourSpace}</span><strong>{serverLessons} {locale === "en" ? "lessons" : "lecciones"}</strong><small>{serverLabs} {locale === "en" ? "labs" : "laboratorios"}</small></article>
       <span aria-hidden="true">→</span>
       <article><span>{text.legacyThisBrowser}</span><strong>{candidate.summary.lessons} {locale === "en" ? "lessons" : "lecciones"}</strong><small>{candidate.summary.labs} {locale === "en" ? "labs" : "laboratorios"} · {candidate.summary.quizzes} tests</small></article>
@@ -137,7 +137,7 @@ export function EmployeeHomeV2({ locale = "es" }: { locale?: Locale }) {
     <section className="ent-focus-layout" aria-label={locale === "en" ? "Learning priority" : "Prioridad de aprendizaje"}>
       <article className="ent-focus-card">
         <div className="ent-card-topline"><span>{text.homeNextActivity}</span></div>
-        <h3>{dashboard.nextActivity.label}</h3>
+        <h3>{dashboard.nextActivity.label.replace(/^(?:Continuar|Continue) · /u, "")}</h3>
         <a className="ent-primary-action" href={dashboard.nextActivity.href}>{text.homeContinue} <span aria-hidden="true">→</span></a>
       </article>
       <aside className="ent-week-card" aria-label={text.homePendingReviews}>

@@ -598,6 +598,7 @@
 
 .public-glossary-howto a,
 .public-glossary-start a {
+  min-height: 28px;
   color: var(--public-accent);
   font-weight:600;
 }
@@ -719,17 +720,17 @@
 
 .public-glossary-chips button b {
   color: var(--public-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .public-glossary-chips button[aria-pressed="true"] {
-  border-color: var(--public-accent);
-  background: var(--public-accent);
-  color: var(--ll-accent);
+  border-color: var(--ll-ink);
+  background: var(--ll-ink);
+  color: var(--ll-paper);
 }
 
 .public-glossary-chips button[aria-pressed="true"] b {
-  color: var(--ll-accent);
+  color: inherit;
 }
 
 .public-glossary-chips button:hover,
@@ -751,13 +752,21 @@
   font-size: 13px;
 }
 
+/* El índice acompaña al desplazarse: el glosario es largo y saltar de letra es lo habitual. */
 .public-glossary-letters {
+  position: sticky;
+  z-index: 5;
+  top: 72px;
   display: flex;
-  flex-wrap: wrap;
   gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: 8px 4px;
+  background: var(--ll-bg);
 }
 
 .public-glossary-letters a {
+  flex: 0 0 auto;
   min-width: 40px;
   min-height: 40px;
   display: inline-grid;
@@ -781,7 +790,7 @@
 
 .public-glossary-index > section,
 .public-glossary-card {
-  scroll-margin-top: 120px;
+  scroll-margin-top: 148px;
 }
 
 .public-glossary-index h3 {
@@ -1038,7 +1047,7 @@
 
 .ll-language-switcher > span {
   color: var(--ll-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight:600;
   
 }
@@ -1164,14 +1173,34 @@
     display: none;
   }
 
-  .public-header > .public-header-action {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    width: 100%;
+  /* Una sola fila: si no cabe el nombre, se oculta entero y queda el logotipo (el enlace
+     conserva su nombre accesible). */
+  .public-header {
+    gap: 8px;
+  }
+
+  .public-header > .public-brand {
+    height: 36px;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 6px 10px;
+    overflow: hidden;
+  }
+
+  .public-brand-copy {
+    min-height: 36px;
+    align-content: center;
+  }
+
+  .public-brand-logo {
+    margin-block: 2px;
+  }
+
+  .public-header > :is(.public-header-action, .public-secondary) {
+    padding-inline: 12px;
   }
 
   .public-header > nav {
-    grid-row: 3;
     justify-content: flex-start;
   }
 
