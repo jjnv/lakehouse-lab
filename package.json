@@ -44,7 +44,7 @@
     "drizzle-orm": "0.45.2",
     "next": "16.2.6",
     "pdf-lib": "1.17.1",
-    "react": "19.2.6",
+    "react": "19.3.1",
     "react-dom": "19.2.6",
     "three": "0.187.0"
   },
@@ -53,7 +53,7 @@
     "@playwright/test": "^1.61.1",
     "@tailwindcss/postcss": "4.2.1",
     "@types/node": "22.19.19",
-    "@types/react": "19.2.14",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.2.3",
     "@types/three": "0.187.0",
     "drizzle-kit": "0.31.10",
